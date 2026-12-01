@@ -69,6 +69,7 @@ const SECTIONS: NavSection[] = [
       { path: '/finanzas/documentacion', label: 'Documentación Cade', perfiles: ['admin'] },
       { path: '/reclamaciones',         label: 'Reclamaciones Cade',  perfiles: ['admin'] },
       { path: '/finanzas/pagos-cobros', label: 'Pagos y Cobros',      perfiles: ['admin'] },
+      { path: '/finanzas/seguros',      label: 'Seguros',             perfiles: ['admin'] },
       { path: '/papeleo',               label: 'Papeleo',             perfiles: ['admin'] },
       { path: '/running',               label: 'Running',             perfiles: ['admin'] },
       { path: '/finanzas/running-familia', label: 'Running Familia',  perfiles: ['admin'] },

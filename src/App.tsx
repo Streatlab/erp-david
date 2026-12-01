@@ -22,6 +22,7 @@ const PagosCobros = lazy(() => import('@/pages/finanzas/PagosCobros'))
 const PuntoEquilibrio = lazy(() => import('@/pages/finanzas/PuntoEquilibrio'))
 const Ventas = lazy(() => import('@/pages/finanzas/Ventas'))
 const Escenarios = lazy(() => import('@/pages/finanzas/Escenarios'))
+const Seguros = lazy(() => import('@/pages/finanzas/Seguros'))
 const ReclamacionesCade = lazy(() => import('@/pages/ReclamacionesCade'))
 const Papeleo = lazy(() => import('@/pages/Papeleo'))
 const Tareas = lazy(() => import('@/pages/Tareas'))
@@ -76,6 +77,7 @@ function AppRoutes() {
         <Route path="running"                element={<ProtectedRoute solo={['admin']}><Running /></ProtectedRoute>} />
         <Route path="finanzas/running-familia" element={<ProtectedRoute solo={['admin']}><RunningFamilia /></ProtectedRoute>} />
         <Route path="finanzas/documentacion" element={<ProtectedRoute solo={['admin']}><DocumentacionCade /></ProtectedRoute>} />
+        <Route path="finanzas/seguros"      element={<ProtectedRoute solo={['admin']}><Seguros /></ProtectedRoute>} />
         <Route path="finanzas/escenarios"    element={<ProtectedRoute solo={['admin']}><Escenarios /></ProtectedRoute>} />
         <Route path="conciliacion"           element={<ProtectedRoute solo={['admin']}><Conciliacion /></ProtectedRoute>} />
 

@@ -1,3 +1,4 @@
+import { proximaRenovacion, diasHasta, etiquetaTipo, type Seguro } from '@/lib/seguros'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
@@ -92,7 +93,8 @@ export default function HoyTab() {
       supabase.from('furgonetas_prestamos').select('furgoneta_id, entidad, fecha_fin').not('entidad', 'ilike', '%mockup%'),
       supabase.from('conductores').select('nombre, carnet_caducidad, activo'),
       supabase.from('v_dia_repartidor').select('fecha, transportista, repartidor, entregas, pagado, compensacion_minimo, cargo_cade').gte('fecha', iso(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 70))),
-    ]).then(([c, dc, t, fe, fh, cob, en, rs, bs, fg, itv, seg, pre, cond, dr]) => {
+      supabase.from('seguros').select('tipo, compania, titular, bien_asegurado, fecha_renovacion, fecha_proximo_cobro, renovacion_automatica, preaviso_dias, estado').neq('estado', 'cancelada'),
+    ]).then(([c, dc, t, fe, fh, cob, en, rs, bs, fg, itv, seg, pre, cond, dr, pol]) => {
       setDesviaciones(desviacionesRepartidores((dr.data ?? []) as DiaDesv[]))
       setRobots((rs.data ?? []) as Robot[])
       setSesiones((bs.data ?? []) as Sesion[])
@@ -108,6 +110,14 @@ export default function HoyTab() {
       }
       for (const x of (pre.data ?? []) as { furgoneta_id: string; entidad: string | null; fecha_fin: string | null }[]) add(`Fin del préstamo${x.entidad ? ` · ${x.entidad}` : ''}`, furgo.get(x.furgoneta_id) ?? '', x.fecha_fin)
       for (const x of (cond.data ?? []) as { nombre: string; carnet_caducidad: string | null; activo: boolean | null }[]) if (x.activo !== false) add('Carnet de conducir', x.nombre, x.carnet_caducidad)
+      /* Pólizas del módulo Seguros: renovación dentro de su preaviso y recibos de los próximos 30 días */
+      for (const x of (pol.data ?? []) as Seguro[]) {
+        const quien = [x.bien_asegurado, x.titular].filter(Boolean).join(' · ') || x.compania
+        const fr = proximaRenovacion(x, hoy)
+        const d = diasHasta(fr, hoy)
+        if (fr && d !== null && d <= Math.max(x.preaviso_dias ?? 30, DIAS_VENCIMIENTO)) v.push({ que: `Renovación seguro ${etiquetaTipo(x.tipo).toLowerCase()} · ${x.compania}`, quien, fecha: fr, dias: d })
+        add(`Recibo seguro ${etiquetaTipo(x.tipo).toLowerCase()} · ${x.compania}`, quien, x.fecha_proximo_cobro)
+      }
       setVencimientos(v.sort((a, b) => a.dias - b.dias))
       setCuentas((c.data ?? []) as Cuenta[])
       setDocs(((dc.data ?? []) as Doc[]).filter(x => x.estado === 'pedir'))

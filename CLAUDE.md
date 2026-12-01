@@ -47,6 +47,7 @@
 - Hoy avisa de desviaciones por repartidor (lib `desviaciones.ts`: última semana vs 8 anteriores).
 - Robots (Supabase Edge Functions): copia en `supabase/functions/` con README de qué hace cada uno y su cron. Fuente de verdad: lo desplegado. Fuera del repo a propósito: plantillas-montar/cargar/prior (cargas únicas con datos fiscales embebidos) y banco-diag.
 - Factura Prior automática: robot `factura-prior` días 1 y 16 (fecha 15 o último día del mes, nº siguiente de Juan). Avisos WhatsApp por temas en `avisos_whatsapp.temas` (Rubén todo; David solo facturas).
+- Seguros (`/finanzas/seguros`, lib `seguros.ts`, tabla `seguros`): pólizas de coche, hogar, vida, salud… con coberturas, prima, forma de pago, renovación con preaviso y semáforo; Hoy avisa de renovaciones y recibos. Las pólizas de furgonetas antiguas siguen en `furgonetas_seguros` (ficha de furgoneta).
 - Mantener este mapa actualizado.
 
 ## Errores ya cometidos — PROHIBIDO repetir

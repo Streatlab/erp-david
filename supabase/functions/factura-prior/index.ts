@@ -126,16 +126,17 @@ Deno.serve(async (req) => {
     const { data: ult } = await sb.from('facturas_emitidas').select('numero_factura').eq('emisor', EMISOR).eq('serie', '')
       .gte('fecha_factura', `${anio}-01-01`).lte('fecha_factura', `${anio}-12-31`).order('numero_factura', { ascending: false }).limit(1).maybeSingle();
     const numero = Number(ult?.numero_factura ?? 0) + 1;
-    const base = PRECIO * SERVICIOS, cuota = Math.round(base * IVA) / 100, total = base + cuota;
+    const base = PRECIO * SERVICIOS;
     const quincena = fecha.endsWith('-15') ? '1ª' : '2ª';
     const mes = MESES[+fecha.slice(5, 7) - 1].slice(0, 3);
     const { data: f, error } = await sb.from('facturas_emitidas').insert({
       emisor: EMISOR, serie: '', numero_factura: numero, numero_original: String(numero), cliente: CLIENTE,
       concepto: `${CONCEPTO} (${SERVICIOS} servicios × ${PRECIO} €)`, fecha_factura: fecha, periodo: `${fecha.slice(0, 7)}-01`,
-      base_imponible: base, iva_pct: IVA, cuota_iva: cuota, total, estado: 'PENDIENTE',
+      base_imponible: base, iva_pct: IVA, estado: 'PENDIENTE', // cuota_iva y total los calcula la base
       notas: `Generada automáticamente (Prior, ${quincena} quincena ${mes})`,
     }).select('*').single();
     if (error) throw new Error(error.message);
+    const total = Number(f.total);
 
     const p = await hacerPdf(f);
     await sb.from('tareas').insert({
