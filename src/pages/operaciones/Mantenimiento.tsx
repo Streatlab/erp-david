@@ -7,18 +7,20 @@ import { PageNeo, CabeceraNeo, Banda, TablaWrap, thNeo, tdNeo, tdEstado, KpiNeo,
 import { usePeriodo } from '@/lib/periodoGlobal'
 import { FormAlta, nombreFurgo, aNumero } from '@/components/flota/FormFlota'
 import type { FurgoMin } from '@/components/flota/FormFlota'
+import { ProximosVehiculos, PlanRevisiones } from '@/components/flota/VencimientosVehiculos'
 
-/* Mantenimiento de la flota real: histórico por furgoneta y gastos de taller del banco sin vincular. */
+/* Mantenimiento de la flota real: próximos vencimientos (ITV, seguro, revisiones) con avisos por WhatsApp y correo,
+   plan de revisiones, histórico por furgoneta y gastos de taller del banco sin vincular. */
 
 interface Mant { id: string; furgoneta_id: string; fecha: string; km: number | null; taller: string | null; tipo: string | null; descripcion: string | null; coste_eur: number | null; conciliacion_id: string | null }
 interface GastoTaller { id: string; fecha: string; concepto: string; importe: number }
 
 const TIPOS = ['Revisión', 'Neumáticos', 'Frenos', 'ITV', 'Avería', 'Carga / batería', 'Otro']
 
-const IDS_PESTANA = ['historial', 'taller'] as const
+const IDS_PESTANA = ['proximos', 'plan', 'historial', 'taller'] as const
 
 export default function Mantenimiento() {
-  const [pestana, setPestana] = usePestana('mantenimiento', IDS_PESTANA, 'historial')
+  const [pestana, setPestana] = usePestana('mantenimiento', IDS_PESTANA, 'proximos')
   const periodo = usePeriodo()
   const [furgos, setFurgos] = useState<FurgoMin[]>([])
   const [mantsTodos, setMants] = useState<Mant[]>([])
@@ -86,9 +88,14 @@ export default function Mantenimiento() {
       />
 
       <TabsNeo value={pestana} onChange={setPestana} tabs={[
+        { id: 'proximos', label: 'Próximos' },
+        { id: 'plan', label: 'Plan de revisiones' },
         { id: 'historial', label: 'Historial' },
         { id: 'taller', label: 'Gastos de taller', badge: sinVincular.length },
       ]} />
+
+      {pestana === 'proximos' && <ProximosVehiculos furgos={furgos} />}
+      {pestana === 'plan' && <PlanRevisiones furgos={furgos} />}
 
       {pestana === 'historial' && (
       <Banda bg={BLANCO}>
