@@ -1,15 +1,18 @@
-// DOCUMENTACIÓN CADE · SUBIDA ÚNICA — ERP David (v3)
+// DOCUMENTACIÓN CADE · SUBIDA ÚNICA — ERP David (v4)
 // Clasifica cada PDF: emisor por IBAN de la cuenta (primero) o por NIF; tipo por contenido.
 // Ojo: la cuenta de Juan es cotitular y el banco la muestra a nombre de David → manda el IBAN, no el nombre.
 // v3: reconoce también RNT (Relación Nominal de Trabajadores) e ITA (Informe de Trabajadores en Alta).
+// v4: el Recibo de Liquidación de Cotizaciones (RLC) y el cargo «cotización 001 régimen general» van juntos como
+//     «RLC + justificante de pago (seguros sociales)» (se guardan los dos) y se rechaza si es de otro mes de cotización.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { getDocumentProxy, extractText } from 'npm:unpdf@0.12.1';
 
+const RLC = 'RLC + justificante de pago (seguros sociales)';
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const log = (estado: string, detalle: string) => sb.from('robot_log').insert([{ fuente: 'documentacion_subir', estado, detalle: detalle.slice(0, 900) }]);
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, '-');
 const fechaEs = (d: string) => { const m = d.match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
 const MESES: Record<string, string> = { enero: '01', febrero: '02', marzo: '03', abril: '04', mayo: '05', junio: '06', julio: '07', agosto: '08', septiembre: '09', octubre: '10', noviembre: '11', diciembre: '12' };
@@ -31,7 +34,8 @@ function clasificar(texto: string, ems: Emisor[], nombreFichero: string) {
   else if (t.includes('agencia tributaria') && t.includes('obligaciones tributarias')) documento = 'Certificado AEAT al corriente';
   else if (t.includes('tesoreria general') && t.includes('al corriente')) documento = 'Certificado TGSS al corriente';
   else if (t.includes('autonomos') && (t.includes('cotizacion') || t.includes('cuota'))) documento = 'Justificante cuota autónomos (RETA)';
-  else if (t.includes('regimen general') && t.includes('cotizacion')) documento = 'Justificante cotización régimen general';
+  else if (t.includes('recibo de liquidacion de cotizaciones')) documento = RLC;
+  else if (t.includes('regimen general') && t.includes('cotizacion')) documento = RLC;
 
   let expedido: string | null = null;
   const f1 = t.match(/con fecha (\d{1,2}) de ([a-z]+) de (\d{4})/);
@@ -41,7 +45,9 @@ function clasificar(texto: string, ems: Emisor[], nombreFichero: string) {
   const imp = texto.match(/-\s?(\d{1,3}(?:\.\d{3})*,\d{2})\s*€/);
   const importe = imp ? Number(imp[1].replace(/\./g, '').replace(',', '.')) : null;
   const csv = texto.match(/Verificaci[oó]n\s+([A-Z0-9]{12,20})/) ?? texto.match(/C[oó]digo:\s*([A-Z0-9-]{20,})/) ?? texto.match(/PAN tarjeta\s+(\d{10,})/);
-  return { emisor, documento, expedido, importe, codigo: csv ? csv[1] : null };
+  const per = norm(texto).match(/periodo(?: de liquidacion)?:?\s*(\d{2})\/(\d{4})/);
+  const cotiza = per ? `${per[2]}-${per[1]}` : null;
+  return { emisor, documento, expedido, importe, codigo: csv ? csv[1] : null, cotiza };
 }
 
 Deno.serve(async (req) => {
@@ -67,10 +73,15 @@ Deno.serve(async (req) => {
           resultados.push({ fichero: f.nombre, ok: false, motivo: !c.emisor ? 'no reconozco de quién es (ni IBAN ni NIF de David o Juan)' : 'no reconozco qué documento es' });
           continue;
         }
+        if (c.documento === RLC && c.cotiza) {
+          const esperado = new Date(hoy.getFullYear(), hoy.getMonth() - 2, 1);
+          const esp = `${esperado.getFullYear()}-${String(esperado.getMonth() + 1).padStart(2, '0')}`;
+          if (c.cotiza !== esp) { resultados.push({ fichero: f.nombre, ok: false, motivo: `es de los seguros sociales de ${c.cotiza.slice(5)}/${c.cotiza.slice(0, 4)}; para este mes hace falta el de ${esp.slice(5)}/${esp.slice(0, 4)}` }); continue; }
+        }
         const ruta = `${c.emisor}/${periodo.slice(0, 7)}/${slug(c.documento)}-${Date.now()}.pdf`;
         const up = await sb.storage.from('documentacion').upload(ruta, bytes, { upsert: true, contentType: 'application/pdf' });
         if (up.error) throw new Error(up.error.message);
-        await sb.from('documentos_emisor').delete().eq('emisor', c.emisor).eq('documento', c.documento).eq('periodo', periodo);
+        if (c.documento !== RLC) await sb.from('documentos_emisor').delete().eq('emisor', c.emisor).eq('documento', c.documento).eq('periodo', periodo);
         const ins = await sb.from('documentos_emisor').insert([{
           emisor: c.emisor, documento: c.documento, periodo, expedido: c.expedido, importe: c.importe,
           codigo_verificacion: c.codigo, ruta, subido_por: 'erp', notas: f.nombre,
