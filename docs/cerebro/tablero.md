@@ -8,14 +8,13 @@ Prioridad: 🔴 urgente · 🟡 media · 🟢 baja.
 | n | Prioridad | Tarea | Estado | Nota |
 |---|---|---|---|---|
 | 1 | 🔴 | Factura nov de Juan + sus documentos Cade | PENDIENTE | David ya hecho (fra 36). Falta que Rubén pase lo de Juan |
-| 2 | 🔴 | Subir certificados AEAT y TGSS de David | PENDIENTE | Rubén: Dinero ▸ Documentación Cade, arrastrar los 2 PDF |
-| 3 | 🔴 | Cargar pólizas y préstamos REALES de las 4 furgonetas | PENDIENTE | Falta que Rubén/David aporten las pólizas y contratos (no están en Drive). El relleno ya no avisa ni se enseña |
-| 4 | 🟡 | Rubén confirma el ciclo de pago de Cade (apuntado: del 11 al 20 del mes siguiente) | PENDIENTE | Dato del banco ya cargado como «pendiente de confirmar» |
-| 5 | 🟡 | Turnos partidos: ¿1.500 € netos o brutos? y convenio de David (gestoría) | PENDIENTE | Cálculo en libreta 17-nov |
-| 6 | 🟡 | Running (`/running`): rótulos de canales heredados de otro negocio; adaptar o retirar | PENDIENTE | Módulo vivo (Cierre de mes lo enlaza); decide Rubén |
-| 7 | 🟡 | Comprobar la primera factura automática de Prior (nº 20, fecha 30-nov) | LATENTE | Aviso programado 1-dic 8:45; avisar a Rubén con el resultado |
-| 8 | 🟢 | Quitar 2 índices duplicados de la base (conciliación y liquidaciones) | PENDIENTE | Preparado; la base pide confirmación de Rubén al ejecutarlo |
-| 9 | 🟢 | Avisos del revisor de código: quedan 206 con la cuenta completa (antes 211) | LATENTE | Sin efecto en la web; resto toca Running (decisión de Rubén), copias de robots o tipos |
+| 2 | 🔴 | Cargar pólizas y préstamos REALES de las 4 furgonetas | PENDIENTE | Falta que Rubén/David aporten las pólizas y contratos (no están en Drive). El relleno ya no avisa ni se enseña |
+| 3 | 🟡 | Rubén confirma el ciclo de pago de Cade (apuntado: del 11 al 20 del mes siguiente) | PENDIENTE | Dato del banco ya cargado como «pendiente de confirmar» |
+| 4 | 🟡 | Turnos partidos: ¿1.500 € netos o brutos? y convenio de David (gestoría) | PENDIENTE | Cálculo en libreta 17-nov |
+| 5 | 🟡 | Running (`/running`): rótulos de canales heredados de otro negocio; adaptar o retirar | PENDIENTE | Módulo vivo (Cierre de mes lo enlaza); decide Rubén |
+| 6 | 🟡 | Comprobar la primera factura automática de Prior (nº 20, fecha 30-nov) | LATENTE | Aviso programado 1-dic 8:45; avisar a Rubén con el resultado |
+| 7 | 🟢 | Quitar 2 índices duplicados de la base (conciliación y liquidaciones) | PENDIENTE | Preparado; la base pide confirmación de Rubén al ejecutarlo |
+| 8 | 🟢 | Avisos del revisor de código: quedan 206 con la cuenta completa (antes 211) | LATENTE | Sin efecto en la web; resto toca Running (decisión de Rubén), copias de robots o tipos |
 
 ## Hechas
 | n | Tarea | hecha_en | Nota |
