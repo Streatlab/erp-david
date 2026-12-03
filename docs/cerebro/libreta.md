@@ -1,6 +1,7 @@
 # Libreta David
 Relevo → DAVID_3: https://claude.ai/code/session_01BRB4rp7FmsFxoC9WjkREEZ (saliente: DAVID_2, session_01BRB4rnsvKLiY8z3Yp6Ltoi)
 ## DAVID_3 (20-nov)
+- 3-dic: factura 36 de David (9391, nov, 3.600 + IVA = 4.356 €) con plantilla canónica + relación 2026 actualizada, entregadas en el chat; borrador a Cade en Gmail de David. Recibo RETA subido; certificados AEAT y TGSS los sube Rubén desde Dinero ▸ Documentación Cade. Robot archivo-b64 copiado al repo. Pendiente: facturas y documentos de Juan.
 - 3-dic: módulo Mantenimiento ampliado (Próximos + Plan de revisiones) y robot aviso-vehiculos (WhatsApp + correo diario 8:05). Probado en modo prueba: hoy nada en plazo. Faltan datos reales de ITV/seguros (los de las fichas son de relleno) y el plan de cada furgoneta.
 - 1-dic: factura Prior 20 falló a las 8:30 (cuota_iva y total son columnas calculadas); robot corregido (v3) y relanzado: factura 20 OK, PDF y WhatsApp. Módulo Seguros creado (pendiente «publica»).
 - 21-nov: tanda «sin Rubén» hecha (keepalive a base actual, en curso hasta publicar; 5 avisos del revisor menos). Orden Rubén vía Z_11: parado el gasto a tope; modo normal. Nada a medias.
