@@ -1,6 +1,7 @@
 # Libreta David
 Relevo → DAVID_3: https://claude.ai/code/session_01BRB4rp7FmsFxoC9WjkREEZ (saliente: DAVID_2, session_01BRB4rnsvKLiY8z3Yp6Ltoi)
 ## DAVID_3 (20-nov)
+- 3-dic: liquidaciones nov de Juan recogidas del buzón (robot lanzado a mano) → facturas 21 (972, 3.064,15), 22 (9721, 3.000) y 23 (9723, 3.000) + relación 2026 entregadas en el chat. Incidencias: SPC 24-nov −55,85 € (972); 972 sin pagar lunes 16-nov; 9721 y 9723 sin pagar 2–6 nov (5 días × 150 € cada uno, confirmar si trabajaron); 9391 sin pagar 20-nov. Documentación de Juan completa (RLC reconocido desde documentacion-subir v4).
 - 3-dic: Rubén confirma que David factura SIEMPRE con el 9391 (el manual que dice 9392 está mal). Certificados AEAT y TGSS de David subidos (ok, expedidos 2-dic): documentación de David de noviembre completa.
 - 3-dic: factura 36 de David (9391, nov, 3.600 + IVA = 4.356 €) con plantilla canónica + relación 2026 actualizada, entregadas en el chat; borrador a Cade en Gmail de David. Recibo RETA subido; certificados AEAT y TGSS los sube Rubén desde Dinero ▸ Documentación Cade. Robot archivo-b64 copiado al repo. Pendiente: facturas y documentos de Juan.
 - 3-dic: módulo Mantenimiento ampliado (Próximos + Plan de revisiones) y robot aviso-vehiculos (WhatsApp + correo diario 8:05). Probado en modo prueba: hoy nada en plazo. Faltan datos reales de ITV/seguros (los de las fichas son de relleno) y el plan de cada furgoneta.
