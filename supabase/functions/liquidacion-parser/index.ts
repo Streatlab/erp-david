@@ -2,10 +2,11 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { getDocumentProxy } from 'npm:unpdf@0.12.1';
 
-const LLAVE = Deno.env.get('LLAVE_LIQ') ?? ''; // la llave no se guarda en el repo (ver README)
 const BUCKET = 'correo';
 const FACTURAR_DESDE = '2026-09-01';
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+// 5-dic-2026: la llave es aleatoria y vive en la tabla robot_llaves (no en el código ni en el repo).
+const llaveOk = async (k: string | null) => { if (!k) return false; const { data } = await sb.from('robot_llaves').select('llave').eq('robot', 'liquidacion-parser').maybeSingle(); return !!data?.llave && data.llave === k; };
 const log = (estado: string, detalle: string) => sb.from('robot_log').insert([{ fuente: 'liquidacion_parser', estado, detalle: detalle.slice(0, 900) }]);
 let DEBUG = '';
 
@@ -194,7 +195,7 @@ async function procesarCorreo(id: number) {
 
 Deno.serve(async (req) => {
   const url = new URL(req.url);
-  if (!LLAVE || url.searchParams.get('llave') !== LLAVE) return new Response('no', { status: 401 });
+  if (!(await llaveOk(url.searchParams.get('llave')))) return new Response('no', { status: 401 });
   DEBUG = url.searchParams.get('debug') ?? '';
   try {
     if (req.method === 'POST') {

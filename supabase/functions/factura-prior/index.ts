@@ -8,8 +8,9 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { PDFDocument, StandardFonts, rgb } from 'npm:pdf-lib@1.17.1';
 
-const LLAVE = Deno.env.get('LLAVE_PRIOR') ?? '';
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+// 5-dic-2026: la llave es aleatoria y vive en la tabla robot_llaves (no en el código ni en el repo).
+const llaveOk = async (k: string | null) => { if (!k) return false; const { data } = await sb.from('robot_llaves').select('llave').eq('robot', 'factura-prior').maybeSingle(); return !!data?.llave && data.llave === k; };
 const PRECIO = 600, SERVICIOS = 4, IVA = 21, CLIENTE = 'MUESTRARIOS', EMISOR = 'JUAN';
 const CONCEPTO = 'Traslado mercancías Almacén Cocentaina';
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -105,7 +106,7 @@ const log = (estado: string, detalle: string) => sb.from('robot_log').insert({ f
 
 Deno.serve(async (req) => {
   const u = new URL(req.url);
-  if (!LLAVE || u.searchParams.get('llave') !== LLAVE) return new Response('no', { status: 403 });
+  if (!(await llaveOk(u.searchParams.get('llave')))) return new Response('no', { status: 403 });
   try {
     // Rehacer PDF de una existente
     const pid = u.searchParams.get('pdf');

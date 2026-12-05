@@ -5,10 +5,11 @@
 // ?llave=..&forzar=1   → manda ya aunque hoy ya se haya mandado
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const LLAVE = Deno.env.get('LLAVE_DOCS') ?? ''; // la llave no se guarda en el repo (ver README)
 const PARA = 'ruben@streatlab.com';
 const ERP = 'https://davidparte.vercel.app/finanzas/documentacion';
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+// 5-dic-2026: la llave es aleatoria y vive en la tabla robot_llaves (no en el código ni en el repo).
+const llaveOk = async (k: string | null) => { if (!k) return false; const { data } = await sb.from('robot_llaves').select('llave').eq('robot', 'aviso-documentacion').maybeSingle(); return !!data?.llave && data.llave === k; };
 const log = (estado: string, detalle: string) => sb.from('robot_log').insert([{ fuente: 'aviso_documentacion', estado, detalle: detalle.slice(0, 900) }]);
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const NOMBRE: Record<string, string> = { DAVID: 'David Sanz Navarro', JUAN: 'Juan Rus Martínez' };
@@ -31,7 +32,7 @@ async function tokenGmail(): Promise<string> {
 
 Deno.serve(async (req) => {
   const url = new URL(req.url);
-  if (!LLAVE || url.searchParams.get('llave') !== LLAVE) return new Response('no', { status: 401 });
+  if (!(await llaveOk(url.searchParams.get('llave')))) return new Response('no', { status: 401 });
   const forzar = !!url.searchParams.get('forzar');
   try {
     const { data: pend } = await sb.from('v_documentacion_pendiente').select('*').eq('estado', 'pedir');

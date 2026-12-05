@@ -6,10 +6,11 @@
 // ?llave=..&prueba=1 → solo dice qué avisaría, sin mandar ni apuntar nada
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const LLAVE = Deno.env.get('LLAVE_VEHICULOS') ?? ''; // la llave no se guarda en el repo (ver README)
 const PARA = 'ruben@streatlab.com';
 const ERP = 'https://davidparte.vercel.app/mantenimiento';
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+// 5-dic-2026: la llave es aleatoria y vive en la tabla robot_llaves (no en el código ni en el repo).
+const llaveOk = async (k: string | null) => { if (!k) return false; const { data } = await sb.from('robot_llaves').select('llave').eq('robot', 'aviso-vehiculos').maybeSingle(); return !!data?.llave && data.llave === k; };
 const log = (estado: string, detalle: string) => sb.from('robot_log').insert([{ fuente: 'aviso_vehiculos', estado, detalle: detalle.slice(0, 900) }]);
 const b64url = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -97,7 +98,7 @@ async function whatsapp(texto: string): Promise<string> {
 
 Deno.serve(async (req) => {
   const url = new URL(req.url);
-  if (!LLAVE || url.searchParams.get('llave') !== LLAVE) return new Response('no', { status: 401 });
+  if (!(await llaveOk(url.searchParams.get('llave')))) return new Response('no', { status: 401 });
   const prueba = !!url.searchParams.get('prueba');
   try {
     const hoy = hoyMadrid();
