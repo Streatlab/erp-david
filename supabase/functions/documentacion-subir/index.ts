@@ -1,9 +1,10 @@
-// DOCUMENTACIÓN CADE · SUBIDA ÚNICA — ERP David (v4)
+// DOCUMENTACIÓN CADE · SUBIDA ÚNICA — ERP David (v5)
 // Clasifica cada PDF: emisor por IBAN de la cuenta (primero) o por NIF; tipo por contenido.
 // Ojo: la cuenta de Juan es cotitular y el banco la muestra a nombre de David → manda el IBAN, no el nombre.
 // v3: reconoce también RNT (Relación Nominal de Trabajadores) e ITA (Informe de Trabajadores en Alta).
 // v4: el Recibo de Liquidación de Cotizaciones (RLC) y el cargo «cotización 001 régimen general» van juntos como
 //     «RLC + justificante de pago (seguros sociales)» (se guardan los dos) y se rechaza si es de otro mes de cotización.
+// v5 (5-dic-2026): solo para administradores con sesión iniciada.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { getDocumentProxy, extractText } from 'npm:unpdf@0.12.1';
 
@@ -11,6 +12,16 @@ const RLC = 'RLC + justificante de pago (seguros sociales)';
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const log = (estado: string, detalle: string) => sb.from('robot_log').insert([{ fuente: 'documentacion_subir', estado, detalle: detalle.slice(0, 900) }]);
+
+async function esAdmin(req: Request): Promise<boolean> {
+  const auth = req.headers.get('Authorization') ?? '';
+  if (!auth.startsWith('Bearer ')) return false;
+  const c = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
+  const { data: u } = await c.auth.getUser();
+  if (!u?.user) return false;
+  const { data } = await c.rpc('es_admin');
+  return data === true;
+}
 
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, '-');
@@ -52,6 +63,7 @@ function clasificar(texto: string, ems: Emisor[], nombreFichero: string) {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (!(await esAdmin(req))) return Response.json({ error: 'solo administradores con sesión iniciada' }, { status: 401, headers: cors });
   try {
     const { ficheros } = await req.json() as { ficheros: { nombre: string; b64: string }[] };
     if (!ficheros?.length) return Response.json({ error: 'sin ficheros' }, { status: 400, headers: cors });

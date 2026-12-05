@@ -17,7 +17,7 @@ Copia en el repositorio de lo que está desplegado en Supabase (proyecto rribmlu
 | documentacion-subir | Clasifica los certificados que se suben para Cade | Desde Documentación Cade |
 | factura-prior | Factura de Juan a Muestrarios Prior (4×600 € + IVA): la registra, hace el PDF, crea tarea en Hoy y avisa por WhatsApp (PDF a Rubén, texto a David) | Días 1 y 16 a las 8:30/9:30 (cron factura-prior-quincenal) |
 | aviso-vehiculos | WhatsApp (temas todo/flota) y correo a Rubén con ITV, seguros, recibos y revisiones de cada furgoneta que entran en plazo; una vez por tramo (preaviso, 15, 7, 1, 0 días; semanal si vencido) | Cada mañana 8:05 (cron aviso-vehiculos-diario) |
-| archivo-b64 | Devuelve en base64 un fichero del almacén de documentación (paquetes de facturas) para entregarlo a Rubén en el chat. Solo lectura | A demanda |
+| archivo-b64 | RETIRADO 5-dic-2026 (seguridad): responde 410 | — |
 | aviso-documentacion | Correo diario a Rubén si falta documentación (días 1-10) | Cada mañana (cron aviso-documentacion-diario) |
 
 No están copiados aquí (siguen solo en Supabase): `plantillas-montar`, `plantillas-cargar`, `plantillas-prior` (cargas únicas ya ejecutadas; llevan las plantillas Excel con datos fiscales embebidos) y `banco-diag` (diagnóstico puntual).
