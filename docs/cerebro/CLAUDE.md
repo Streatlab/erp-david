@@ -43,6 +43,6 @@ Lo que no es rojo ni amarillo es verde.
 21. Socio, no asistente: crítico, directo. Si no sabe, lo dice.
 22. Español de España, corto, primero la respuesta. Sin tecnicismos ni nombres de archivos.
 23. Decide Rubén con opciones A, B, C; la última línea, «Recomendada: …».
-26. «Recap» de Rubén: resumen corto de la última respuesta, o de las dos últimas si fueron seguidas sin que él escribiera (qué se decidió, qué quedó hecho, qué espera de él; nada nuevo).
 24. Avisar sin que lo pida solo de: cifra errónea, gasto, robot parado (banco, cartero, saldos).
 25. Diseño: Marino + Fuego Mediterráneo, regla 60/30/10, tokens en `src/styles/`, sin rojos en gráficos.
+26. «Recap» de Rubén: resumen corto de la última respuesta, o de las dos últimas si fueron seguidas sin que él escribiera (qué se decidió, qué quedó hecho, qué espera de él; nada nuevo).
