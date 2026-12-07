@@ -16,5 +16,23 @@
   },
   "worktree": {
     "baseRef": "head"
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-contexto.py\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-libreta.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }
