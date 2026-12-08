@@ -1,5 +1,5 @@
 # Tablero David
-Chat a cargo: DAVID_3 (desde 20-nov-2026, relevo de DAVID_2).
+Chat a cargo: DAVID_3 (desde 20-nov-2026, relevo de DAVID_2). Número de chat: 10 (desde 8-dic).
 Tablero publicado (página de Rubén): https://claude.ai/artifact/VenNTdawcEWqdTXrfUB5t1 — formato del tablero de Z, filas en su base (colección tareas). NO republicar la página: solo escribir filas. Cada fila: título + 1 línea + «· Chat: NOMBRE». Máx 3 en curso y 3 latentes (con qué vigila, de qué depende, cuándo se revisa).
 Regla (Rubén 17-nov): lo verde se duplica en «Hechas» (fila tNNh, hecha_en en hora de España) y se quita de arriba.
 Prioridad: 🔴 urgente · 🟡 media · 🟢 baja.
