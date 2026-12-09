@@ -8,10 +8,11 @@ Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera
 2. Facturación nov hecha: David 36 (9391, 3.600) · Juan 21 (972, 3.064,15), 22 (9721, 3.000), 23 (9723, 3.000), Prior 19-20. Documentación de Cade completa de los dos. WhatsApp resumen enviado a David y Rubén (importes como si Cade pagara lo reclamado).
 3. Reclamación a Nieves (solo Juan): borrador en el chat; falta que Rubén confirme días trabajados (9721/9723 del 2 al 6-nov, 972 el 16-nov), copia a Sara y «ok». 9391 sin pagar el 20-nov. SPC 24-nov −55,85 € (972). Correo SPC general: borrador en Gmail de David, sin enviar.
 4. Seguridad (brecha Vercel 4-dic): base revisada y arreglada 5-dic (documentos cerrados, robots de facturas/documentos solo admin, archivo-b64 retirado, llaves aleatorias en robot_llaves para 4 robots, funciones internas cerradas). Tareas 1-2 del tablero: llaves de banco/correo y llaves antiguas de la base, al recuperar Vercel. Protección de contraseñas filtradas: descartada (solo Pro).
-5. 7-dic: Cade autoriza los días 2-6 nov de 9721 y 9723 → facturas adicionales de Juan 24 (9721) y 25 (9723), 750 + IVA = 907,50 € cada una, fecha 7-dic, periodo nov, en la base y entregadas en el chat (PDF/Excel/relación). La próxima de Prior (15-dic) será la 26.
+5. 7-dic: Cade autoriza los días 2-6 nov de 9721 y 9723 → facturas adicionales de Juan 24 (9721) y 25 (9723), 750 + IVA = 907,50 € cada una, fecha 30-nov (rehechas 9-dic), periodo nov, en la base y entregadas en el chat (PDF/Excel/relación). La próxima de Prior (15-dic) será la 26.
 6. 7-dic: relevo igual que todos los chats (art. 20) y candados Stop de contexto y libreta instalados (texto de Z_18).
 
 ## Decisiones vigentes de Rubén
+- 9-dic 🟥: toda factura de un mes, con fecha del último día de ese mes (adicionales incluidas). Facturas 24 y 25 rehechas a 30-nov.
 - 7-dic: relevo 65/70/75 con botón Sí/Espera; «relevo» o «guarda ya» al momento; «Vamos por aquí» a Z (protocolo 63, con Portero).
 - 4-dic (Z_17): antes de responder, tablero y libreta subidos; máx. 8 líneas; sin «voy a / he hecho / ya he»; no repetir lo ya pedido.
 - 24-nov: en una respuesta, cada resumen, cifra o pregunta sale UNA sola vez.

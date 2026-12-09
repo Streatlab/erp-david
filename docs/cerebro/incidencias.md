@@ -10,3 +10,4 @@
 - 2026-11-20 · PDF de la factura Prior salía con el nº pisado por su rótulo y sin punto de miles (lo mandé a Rubén el 16-nov sin haberlo visto) · debía comprobarse renderizado antes de enviar · FALLO corregido: robot v2, PDF 19 rehecho y comparado con la plantilla.
 - 2026-11-20 · Lote de pendientes (orden Rubén): 7 cerrados, gate verde (54 pruebas, tipos, build) · OK.
 - 2026-11-20 · Rubén pidió 30 pendientes sin bloqueo; solo había 6 reales que pudiera cerrar solo (hechos) · debía decirse claro en vez de inflar la lista · OK, dicho. Migración de índices sin ejecutar (pidió confirmación y caducó).
+- 9-dic · facturas 24 y 25 de Juan (adicionales de nov) emitidas con fecha 7-dic · debían llevar el último día del mes (30-nov) · FALLO. Rehechas y regla puesta en el manual de facturación.
