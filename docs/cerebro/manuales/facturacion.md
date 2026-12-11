@@ -4,6 +4,7 @@ Solo lo comprobado en la base de David (`rribmludsuirmyprfkop`) a 19-nov-2026.
 ## Quién factura a quién
 - Emisores: DAVID y JUAN (`config_emisores`). Numeración propia de cada uno, por año, sin serie.
 - 🟥 LEY (Rubén 9-dic): toda factura de un mes lleva fecha del ÚLTIMO DÍA de ese mes (también las adicionales o complementarias hechas después). Nunca la fecha de hoy.
+- Cade paga SIEMPRE por confirming (Caixapopular-Caixarural), a David y a Juan; ya está dado de alta. Las cartas del banco sobre esto no requieren nada (Rubén 11-dic).
 - Cliente CADE: reparto a domicilio. Códigos Cade → repartidor: 9392 David · 939 Joel · 9391 Saad · 972 Juan. David factura con el 9391 (confirmado por Rubén 3-dic-2026; así en oct y nov). Juan, el resto de sus códigos.
 - Cliente MUESTRARIOS (Muestrarios y Revisados Prior SL): traslado de mercancías, emisor Juan, 4 servicios × 600 € + 21 % IVA = 2.904 € cada quincena.
 
