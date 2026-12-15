@@ -3,15 +3,12 @@ Relevo → DAVID_3: https://claude.ai/code/session_01BRB4rp7FmsFxoC9WjkREEZ (sal
 Número de chat: 10 (renumerado por Rubén 8-dic; antes 9). El sufijo de relevo no cambia: «10. DAVID_3».
 Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera.md
 
-## Vamos por aquí (DAVID_3, 7-dic)
-1. Publicado e877a04 (3-dic, READY): Seguros, Mantenimiento, arreglo Prior. Después, solo docs y robots (no requieren publicar).
-2. Facturación nov hecha: David 36 (9391, 3.600) · Juan 21 (972, 3.064,15), 22 (9721, 3.000), 23 (9723, 3.000), Prior 19-20. Documentación de Cade completa de los dos. WhatsApp resumen enviado a David y Rubén (importes como si Cade pagara lo reclamado).
-3. Reclamación a Nieves (solo Juan): borrador en el chat; falta que Rubén confirme días trabajados (9721/9723 del 2 al 6-nov, 972 el 16-nov), copia a Sara y «ok». 9391 sin pagar el 20-nov. SPC 24-nov −55,85 € (972). Correo SPC general: borrador en Gmail de David, sin enviar.
-4. Seguridad (brecha Vercel 4-dic): base revisada y arreglada 5-dic (documentos cerrados, robots de facturas/documentos solo admin, archivo-b64 retirado, llaves aleatorias en robot_llaves para 4 robots, funciones internas cerradas). Tareas 1-2 del tablero: llaves de banco/correo y llaves antiguas de la base, al recuperar Vercel. Protección de contraseñas filtradas: descartada (solo Pro).
-5. 7-dic: Cade autoriza los días 2-6 nov de 9721 y 9723 → facturas adicionales de Juan 24 (9721) y 25 (9723), 750 + IVA = 907,50 € cada una, fecha 30-nov (rehechas 9-dic), periodo nov, en la base y entregadas en el chat (PDF/Excel/relación). La próxima de Prior (15-dic) será la 26.
-6. 7-dic: relevo igual que todos los chats (art. 20) y candados Stop de contexto y libreta instalados (texto de Z_18).
-
-7. 15-dic: portal del repartidor sin incentivos ni kg y avisos de furgoneta a David (b6506cb, falta «publica»). Nóminas en «Mi carpeta» con robot de Gestorum (gestorum.eportal.es, cliente 13879 Juan Rus Martínez; acceso guardado en robot_credenciales gestorum/nominas). Al entrar sale «Solicitud de Alta cliente»: pulsar Cancelar y luego el aspa (Rubén). Falta: acceso de esta sesión a la web para montarlo; correos de Joel, Juan y Saad para el portal.
+## Vamos por aquí (DAVID_3 → relevo, 15-dic; Rubén dijo «relevo»)
+1. EN CURSO: robot de nóminas de Gestorum → «Mi carpeta» del portal. Ruta y formato del PDF en manual de robots; acceso guardado (robot_credenciales gestorum/nominas; la clave se pegó en chat: cambiarla cuando funcione). Bloqueo: esta sesión no llega a gestorum.eportal.es → el nuevo pide permitir ese host (Rubén pulsará Permitir). Necesita navegador (web ZK).
+2. Portal repartidor: sin incentivos ni kg, avisos de furgoneta a David (b6506cb en trabajo, falta «publica»). Faltan correos de Joel, Juan y Saad para que entren. Pregunta abierta: corregir DNI de Saad (le falta la Y del NIE) y Joel (vacío) con los de la gestoría.
+3. Facturación nov cerrada: David 36 · Juan 21-25 (24 y 25 = 750 € extra 2-6 nov, fecha 30-nov) · Prior 19-20 cobradas. WhatsApp de 3 totales enviado (Juan 12.782,62 · David 4.356 · total 17.138,62). Ley: factura de un mes = último día del mes. Cade paga por confirming; anticipo: Rubén pregunta a David/Juan si es automático.
+4. Seguridad: tareas 1-2 del tablero (llaves banco/correo y llaves antiguas de la base) al recuperar Vercel. SPC 24-nov justificado por Cade; correo SPC general en borrador de Gmail de David.
+5. Tarjeta 🟥 15-dic: explicar SIEMPRE antes de lanzar un formulario o permiso a Rubén (manual de robots). Chat n.º 10.
 
 ## Decisiones vigentes de Rubén
 - 9-dic 🟥: toda factura de un mes, con fecha del último día de ese mes (adicionales incluidas). Facturas 24 y 25 rehechas a 30-nov.
