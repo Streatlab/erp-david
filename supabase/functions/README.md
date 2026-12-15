@@ -15,6 +15,7 @@ Copia en el repositorio de lo que está desplegado en Supabase (proyecto rribmlu
 | factura-pdf | PDF de una factura emitida | Desde Facturación |
 | facturas-paquete | Excel + PDF de facturas y relación; ZIP o borrador de correo (nunca envía) | Desde Facturación |
 | documentacion-subir | Clasifica los certificados que se suben para Cade | Desde Documentación Cade |
+| nominas-subir | Guarda cada nómina de Gestorum (PDF) en el cubo privado «nominas» y la apunta en «Mi carpeta» del repartidor (por DNI; si no, por nombre cotejado con el PDF). Pide la cabecera x-robot-token | Lo llama el robot de nóminas |
 | factura-prior | Factura de Juan a Muestrarios Prior (4×600 € + IVA): la registra, hace el PDF, crea tarea en Hoy y avisa por WhatsApp (PDF a Rubén, texto a David) | Días 1 y 16 a las 8:30/9:30 (cron factura-prior-quincenal) |
 | aviso-vehiculos | WhatsApp (temas todo/flota) y correo a Rubén con ITV, seguros, recibos y revisiones de cada furgoneta que entran en plazo; una vez por tramo (preaviso, 15, 7, 1, 0 días; semanal si vencido) | Cada mañana 8:05 (cron aviso-vehiculos-diario) |
 | archivo-b64 | RETIRADO 5-dic-2026 (seguridad): responde 410 | — |

@@ -1,4 +1,4 @@
-// NÓMINAS · SUBIDA — ERP David (v1, 15-dic-2026)
+// NÓMINAS · SUBIDA — ERP David (v2, 15-dic-2026: el nombre del fichero se coteja con el PDF)
 // Recibe el PDF de una nómina descargada de Gestorum, lee DNI y periodo del propio PDF,
 // la guarda en el cubo privado «nominas» y la apunta en «Mi carpeta» del repartidor (empleado_documentos).
 // Entrada: POST { nombre_fichero, pdf_b64 } con cabecera x-robot-token (= robot_credenciales nominas-subir).
@@ -7,7 +7,7 @@ import { getDocumentProxy, extractText } from 'npm:unpdf@0.12.1';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const log = (estado: string, detalle: string) => sb.from('robot_log').insert([{ fuente: 'nominas_subir', estado, detalle: detalle.slice(0, 900) }]);
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 const MES: Record<string, string> = { ENE: '01', FEB: '02', MAR: '03', ABR: '04', MAY: '05', JUN: '06', JUL: '07', AGO: '08', SEP: '09', OCT: '10', NOV: '11', DIC: '12' };
 const MES_TXT = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
@@ -30,13 +30,19 @@ Deno.serve(async (req) => {
 
   // Repartidor: por DNI/NIE del PDF; si la ficha no lo tiene, por nombre del fichero («Nómina de APELLIDO,NOMBRE.pdf»).
   const { data: cs } = await sb.from('conductores').select('id, nombre, dni');
-  const dnis = [...t.matchAll(/\b([XYZ]?\d{7,8}[A-Z])\b/g)].map((m) => m[1]);
+  // El primer DNI del PDF es el de la empresa (Juan); el del trabajador va después.
+  const todos = [...new Set([...t.matchAll(/\b([XYZ]?\d{7,8}[A-Z])\b/g)].map((m) => m[1]))];
+  const dnis = todos.length >= 2 ? todos.slice(1) : todos;
   let c = (cs ?? []).find((x) => x.dni && dnis.includes(norm(x.dni).replace(/[^A-Z0-9]/g, '')));
   let via = 'dni';
   if (!c) {
     const nf = norm(nombre_fichero);
-    const cands = (cs ?? []).filter((x) => x.nombre && new RegExp(`\\b${norm(x.nombre)}\\b`).test(nf));
-    if (cands.length === 1) { c = cands[0]; via = 'nombre'; }
+    // El nombre del fichero debe cuadrar con el PDF: todas sus palabras largas aparecen en el texto.
+    const titular = nf.replace(/^.*NOMINA DE /, '').replace(/\.PDF$/, '');
+    const palabras = titular.split(/[^A-Z]+/).filter((w) => w.length >= 4);
+    const cuadra = palabras.length > 0 && palabras.every((w) => t.includes(w));
+    const cands = (cs ?? []).filter((x) => x.nombre && new RegExp(`\\b${norm(x.nombre)}\\b`).test(titular));
+    if (cuadra && cands.length === 1) { c = cands[0]; via = 'nombre'; }
   }
   if (!c) { await log('error', `sin repartidor: ${nombre_fichero} · DNI ${dnis.join('/')}`); return json({ error: 'sin repartidor', dnis }, 422); }
 
