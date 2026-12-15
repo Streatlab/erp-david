@@ -1,0 +1,52 @@
+// NÓMINAS · SUBIDA — ERP David (v1, 15-dic-2026)
+// Recibe el PDF de una nómina descargada de Gestorum, lee DNI y periodo del propio PDF,
+// la guarda en el cubo privado «nominas» y la apunta en «Mi carpeta» del repartidor (empleado_documentos).
+// Entrada: POST { nombre_fichero, pdf_b64 } con cabecera x-robot-token (= robot_credenciales nominas-subir).
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { getDocumentProxy, extractText } from 'npm:unpdf@0.12.1';
+
+const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+const log = (estado: string, detalle: string) => sb.from('robot_log').insert([{ fuente: 'nominas_subir', estado, detalle: detalle.slice(0, 900) }]);
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+const MES: Record<string, string> = { ENE: '01', FEB: '02', MAR: '03', ABR: '04', MAY: '05', JUN: '06', JUL: '07', AGO: '08', SEP: '09', OCT: '10', NOV: '11', DIC: '12' };
+const MES_TXT = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
+
+Deno.serve(async (req) => {
+  if (req.method !== 'POST') return json({ error: 'solo POST' }, 405);
+  const { data: cred } = await sb.from('robot_credenciales').select('password').eq('plataforma', 'nominas-subir').eq('activo', true).maybeSingle();
+  if (!cred?.password || req.headers.get('x-robot-token') !== cred.password) return json({ error: 'no autorizado' }, 401);
+
+  const { nombre_fichero = '', pdf_b64 } = await req.json().catch(() => ({}));
+  if (!pdf_b64) return json({ error: 'falta pdf_b64' }, 400);
+  const bytes = Uint8Array.from(atob(pdf_b64), (c) => c.charCodeAt(0));
+  const { text } = await extractText(await getDocumentProxy(bytes), { mergePages: true });
+  const t = norm(text as string);
+
+  const per = t.match(/MENS\s+(\d{2})\s+([A-Z]{3})\s+(\d{4})\s+A\s+(\d{2})\s+([A-Z]{3})\s+(\d{4})/);
+  if (!per || !MES[per[5]]) { await log('error', `sin periodo: ${nombre_fichero}`); return json({ error: 'sin periodo' }, 422); }
+  const anio = per[6], mes = MES[per[5]];
+  const fecha = `${anio}-${mes}-${per[4]}`; // último día del periodo
+
+  // Repartidor: por DNI/NIE del PDF; si la ficha no lo tiene, por nombre del fichero («Nómina de APELLIDO,NOMBRE.pdf»).
+  const { data: cs } = await sb.from('conductores').select('id, nombre, dni');
+  const dnis = [...t.matchAll(/\b([XYZ]?\d{7,8}[A-Z])\b/g)].map((m) => m[1]);
+  let c = (cs ?? []).find((x) => x.dni && dnis.includes(norm(x.dni).replace(/[^A-Z0-9]/g, '')));
+  let via = 'dni';
+  if (!c) {
+    const nf = norm(nombre_fichero);
+    const cands = (cs ?? []).filter((x) => x.nombre && new RegExp(`\\b${norm(x.nombre)}\\b`).test(nf));
+    if (cands.length === 1) { c = cands[0]; via = 'nombre'; }
+  }
+  if (!c) { await log('error', `sin repartidor: ${nombre_fichero} · DNI ${dnis.join('/')}`); return json({ error: 'sin repartidor', dnis }, 422); }
+
+  const ruta = `${c.id}/${anio}-${mes}.pdf`;
+  const { error: eUp } = await sb.storage.from('nominas').upload(ruta, bytes, { contentType: 'application/pdf', upsert: true });
+  if (eUp) { await log('error', `subida ${ruta}: ${eUp.message}`); return json({ error: eUp.message }, 500); }
+  const nombre = `Nómina ${MES_TXT[Number(mes) - 1]} ${anio}`;
+  const { error: eDoc } = await sb.from('empleado_documentos')
+    .upsert([{ conductor_id: c.id, tipo: 'nómina', nombre, url: `nominas/${ruta}`, fecha }], { onConflict: 'conductor_id,tipo,fecha' });
+  if (eDoc) { await log('error', `apunte ${ruta}: ${eDoc.message}`); return json({ error: eDoc.message }, 500); }
+  await log('ok', `${c.nombre} · ${nombre} (por ${via})`);
+  return json({ ok: true, repartidor: c.nombre, nombre, via });
+});

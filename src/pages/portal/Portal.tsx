@@ -269,6 +269,13 @@ function Acuerdos({ conductorId }: { conductorId: string }) {
   )
 }
 
+/* Nóminas en cubo privado: enlace temporal (5 min) al pulsar. */
+async function abrirPrivado(ruta: string) {
+  const [cubo, ...resto] = ruta.split('/')
+  const { data } = await supabase.storage.from(cubo).createSignedUrl(resto.join('/'), 300)
+  if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener')
+}
+
 function Carpeta({ conductorId }: { conductorId: string }) {
   const [lista, setLista] = useState<Documento[]>([])
   useEffect(() => { supabase.from('empleado_documentos').select('*').eq('conductor_id', conductorId).order('fecha', { ascending: false }).then(({ data }) => setLista((data ?? []) as Documento[])) }, [conductorId])
@@ -279,7 +286,9 @@ function Carpeta({ conductorId }: { conductorId: string }) {
       {lista.map(d => (
         <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '8px 0', borderBottom: `1px solid ${ARENA_CL}`, fontWeight: 600 }}>
           <span><Pildora texto={d.tipo} bg={ARENA_CL} color={INK} /> {d.nombre}</span>
-          <span>{d.fecha ? fechaCorta(d.fecha) : ''} {d.url && <a href={d.url} target="_blank" rel="noreferrer" style={{ color: CELESTE, marginLeft: 8 }}>Abrir</a>}</span>
+          <span>{d.fecha ? fechaCorta(d.fecha) : ''} {d.url && (d.url.startsWith('nominas/')
+            ? <button onClick={() => abrirPrivado(d.url!)} style={{ color: CELESTE, marginLeft: 8, background: 'none', border: 'none', fontWeight: 600, cursor: 'pointer', padding: 0 }}>Abrir</button>
+            : <a href={d.url} target="_blank" rel="noreferrer" style={{ color: CELESTE, marginLeft: 8 }}>Abrir</a>)}</span>
         </div>
       ))}
     </Tarjeta>
