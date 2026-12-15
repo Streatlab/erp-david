@@ -19,3 +19,4 @@ Fuente de verdad: lo desplegado en Supabase. Copia y tabla completa en `supabase
 2. Cambiar, desplegar y probar con una llamada real; mirar la respuesta.
 3. Actualizar la copia del repo y el README. Las llaves no se guardan en el repo.
 - 🟥 (Rubén 15-dic): ANTES de lanzar cualquier formulario, ventana de permiso o aviso para Rubén (claves, secretos, conexiones), explicarle en 2-3 líneas qué le va a salir, qué tiene que escribir exactamente y dónde. Nunca lanzarlo sin explicar.
+- Gestorum (nóminas de Juan, cliente 13879; acceso en robot_credenciales gestorum/nominas): login en gestorum.eportal.es/intranet/portal/login.zul → sale «Solicitud de Alta cliente»: Cancelar y luego el aspa → menú izquierdo «Laboral» → pestañas Resumen · Plantilla · Contratos · Nóminas · Centros de Trabajo · Seguros Sociales · Portal del Empleado; periodo mensual con flechas (nov-2026: 2 trabajadores, 2 nóminas). Web en ZK: el robot necesita navegador.
