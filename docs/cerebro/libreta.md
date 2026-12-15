@@ -1,11 +1,10 @@
 # Libreta David
-Relevo → DAVID_4: https://claude.ai/code/session_01BRB4rs2UPFPCLdkCBEHUzh (saliente: DAVID_3, 15-dic). Relevos: pedirlos directo al Portero (art. 22 nuevo).
-Relevo → DAVID_3: https://claude.ai/code/session_01BRB4rp7FmsFxoC9WjkREEZ (saliente: DAVID_2, session_01BRB4rnsvKLiY8z3Yp6Ltoi)
-Número de chat: 10 (renumerado por Rubén 8-dic; antes 9). El sufijo de relevo no cambia: «10. DAVID_3».
+Relevo → DAVID_4: https://claude.ai/code/session_01BRB4rs2UPFPCLdkCBEHUzh (saliente: DAVID_3, session_01BRB4rp7FmsFxoC9WjkREEZ). Portero avisado 15-dic (fila 10). Relevos: pedirlos directo al Portero (art. 22 nuevo).
+Número de chat: 10 (renumerado por Rubén 8-dic; antes 9). El sufijo de relevo no cambia: «10. DAVID_4».
 Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera.md
 
 ## Vamos por aquí (DAVID_3 → relevo, 15-dic; Rubén dijo «relevo»)
-1. EN CURSO: robot de nóminas de Gestorum → «Mi carpeta» del portal. Ruta y formato del PDF en manual de robots; acceso guardado (robot_credenciales gestorum/nominas; la clave se pegó en chat: cambiarla cuando funcione). Bloqueo: esta sesión no llega a gestorum.eportal.es → el nuevo pide permitir ese host (Rubén pulsará Permitir). Necesita navegador (web ZK).
+1. EN CURSO: robot de nóminas de Gestorum → «Mi carpeta» del portal. Ruta y formato del PDF en manual de robots; acceso guardado (robot_credenciales gestorum/nominas; la clave se pegó en chat: cambiarla cuando funcione). Bloqueo confirmado 15-dic (DAVID_4): la red del chat rechaza gestorum.eportal.es; este chat no puede cambiar de entorno ni proponer el cambio en el entorno común → Rubén lo añade a mano en Ajustes del entorno (Dominios permitidos). Necesita navegador (web ZK).
 2. Portal repartidor: sin incentivos ni kg, avisos de furgoneta a David (b6506cb en trabajo, falta «publica»). Faltan correos de Joel, Juan y Saad para que entren. Pregunta abierta: corregir DNI de Saad (le falta la Y del NIE) y Joel (vacío) con los de la gestoría.
 3. Facturación nov cerrada: David 36 · Juan 21-25 (24 y 25 = 750 € extra 2-6 nov, fecha 30-nov) · Prior 19-20 cobradas. WhatsApp de 3 totales enviado (Juan 12.782,62 · David 4.356 · total 17.138,62). Ley: factura de un mes = último día del mes. Cade paga por confirming; anticipo: Rubén pregunta a David/Juan si es automático.
 4. Seguridad: tareas 1-2 del tablero (llaves banco/correo y llaves antiguas de la base) al recuperar Vercel. SPC 24-nov justificado por Cade; correo SPC general en borrador de Gmail de David.
