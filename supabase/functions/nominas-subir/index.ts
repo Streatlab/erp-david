@@ -1,23 +1,41 @@
-// NÓMINAS · SUBIDA — ERP David (v2, 15-dic-2026: el nombre del fichero se coteja con el PDF)
+// NÓMINAS · SUBIDA — ERP David (v3, 15-dic-2026: entra el robot mensual de GitHub sin claves, con su sello OIDC)
 // Recibe el PDF de una nómina descargada de Gestorum, lee DNI y periodo del propio PDF,
 // la guarda en el cubo privado «nominas» y la apunta en «Mi carpeta» del repartidor (empleado_documentos).
-// Entrada: POST { nombre_fichero, pdf_b64 } con cabecera x-robot-token (= robot_credenciales nominas-subir).
+// Entrada: POST { nombre_fichero, pdf_b64 } · POST { accion: 'credenciales' } devuelve el acceso a Gestorum.
+// Quién puede llamar: cabecera x-robot-token (= robot_credenciales nominas-subir) o x-github-oidc
+// (sello firmado por GitHub para el flujo nominas-gestorum.yml de Streatlab/erp-david en master).
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { getDocumentProxy, extractText } from 'npm:unpdf@0.12.1';
+import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5.9.6';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const log = (estado: string, detalle: string) => sb.from('robot_log').insert([{ fuente: 'nominas_subir', estado, detalle: detalle.slice(0, 900) }]);
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 const MES: Record<string, string> = { ENE: '01', FEB: '02', MAR: '03', ABR: '04', MAY: '05', JUN: '06', JUL: '07', AGO: '08', SEP: '09', OCT: '10', NOV: '11', DIC: '12' };
 const MES_TXT = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const GH = createRemoteJWKSet(new URL('https://token.actions.githubusercontent.com/.well-known/jwks'));
+async function selloGithub(jwt: string | null): Promise<boolean> {
+  if (!jwt) return false;
+  try {
+    const { payload: p } = await jwtVerify(jwt, GH, { issuer: 'https://token.actions.githubusercontent.com', audience: 'nominas-subir' });
+    return p.repository === 'Streatlab/erp-david' && p.ref === 'refs/heads/master'
+      && String(p.workflow_ref ?? '').startsWith('Streatlab/erp-david/.github/workflows/nominas-gestorum.yml@');
+  } catch { return false; }
+}
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'solo POST' }, 405);
   const { data: cred } = await sb.from('robot_credenciales').select('password').eq('plataforma', 'nominas-subir').eq('activo', true).maybeSingle();
-  if (!cred?.password || req.headers.get('x-robot-token') !== cred.password) return json({ error: 'no autorizado' }, 401);
+  const porToken = !!cred?.password && req.headers.get('x-robot-token') === cred.password;
+  if (!porToken && !(await selloGithub(req.headers.get('x-github-oidc')))) return json({ error: 'no autorizado' }, 401);
 
-  const { nombre_fichero = '', pdf_b64 } = await req.json().catch(() => ({}));
+  const { nombre_fichero = '', pdf_b64, accion, detalle } = await req.json().catch(() => ({}));
+  if (accion === 'credenciales') {
+    const { data: g } = await sb.from('robot_credenciales').select('usuario, password').eq('plataforma', 'gestorum').eq('activo', true).maybeSingle();
+    return g ? json(g) : json({ error: 'sin acceso a Gestorum' }, 404);
+  }
+  if (accion === 'aviso') { await log('error', String(detalle ?? 'robot de nóminas: fallo')); return json({ ok: true }); }
   if (!pdf_b64) return json({ error: 'falta pdf_b64' }, 400);
   const bytes = Uint8Array.from(atob(pdf_b64), (c) => c.charCodeAt(0));
   const { text } = await extractText(await getDocumentProxy(bytes), { mergePages: true });

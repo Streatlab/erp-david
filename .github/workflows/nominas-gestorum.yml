@@ -1,0 +1,35 @@
+name: Robot de nóminas (Gestorum → Mi carpeta)
+
+# Días 2, 6 y 12 de cada mes a las 7:23 (Madrid, invierno): baja las nóminas aceptadas
+# del mes en curso de Gestorum y del anterior, y las guarda en «Mi carpeta» de cada repartidor.
+# Sin secretos: la función nominas-subir reconoce este flujo por el sello OIDC de GitHub.
+
+on:
+  schedule:
+    - cron: '23 6 2,6,12 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  nominas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Navegador
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Sello de GitHub
+        run: |
+          t=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=nominas-subir" | jq -r .value)
+          echo "::add-mask::$t"
+          echo "OIDC_TOKEN=$t" >> "$GITHUB_ENV"
+      - name: Bajar y guardar nóminas
+        run: node scripts/robots/nominas-gestorum.mjs
