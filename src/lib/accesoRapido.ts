@@ -104,11 +104,20 @@ export function textoError(r: Respuesta): string {
   }
   if (r.error === 'incorrecto') return `PIN incorrecto. Te quedan ${r.restantes ?? 0} intentos.`
   if (r.error === 'sin_pin') return 'Este dispositivo no tiene PIN. Entra con Google o con enlace.'
+  if (r.error === 'sin_pin_nombre') return 'Aún no tienes PIN. Pídeselo a Rubén.'
+  if (r.error === 'nombre') return 'Nombre o PIN incorrecto.'
   return r.error ?? 'Error desconocido'
 }
 
 export async function entrarConPin(email: string, pin: string): Promise<string | null> {
   const r = await llamarAcceso('pin-entrar', { email, pin })
+  if (!r.token_hash) return textoError(r)
+  return canjearToken(r.token_hash)
+}
+
+/** Repartidores sin correo: nombre + PIN que pone Rubén en Ajustes ▸ Usuarios. */
+export async function entrarConNombre(nombre: string, pin: string): Promise<string | null> {
+  const r = await llamarAcceso('nombre-pin-entrar', { nombre, pin })
   if (!r.token_hash) return textoError(r)
   return canjearToken(r.token_hash)
 }

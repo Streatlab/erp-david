@@ -44,6 +44,16 @@ export default function Usuarios() {
     return true
   }
 
+  /* Repartidores sin correo: Rubén pone su PIN de entrada (4 cifras) y se lo dice en persona. Nunca se muestra. */
+  async function ponerPin(u: Usuario) {
+    const pin = window.prompt(`PIN de entrada para ${u.nombre}: 4 cifras. Entrará escribiendo «${u.nombre}» y este PIN.`)
+    if (pin === null) return
+    if (!/^\d{4}$/.test(pin.trim())) { setError('El PIN debe tener 4 cifras.'); return }
+    setError(null)
+    const { error: e } = await supabase.rpc('usuario_pin_fijar', { p_id: u.id, p_pin: pin.trim() })
+    if (e) setError(e.message); else window.alert(`PIN de ${u.nombre} guardado. Díselo en persona; no queda escrito en ningún sitio.`)
+  }
+
   async function resetear(usuario: number, dispositivo: string) {
     if (!window.confirm('¿Borrar el PIN y la huella de este dispositivo? Tendrá que volver a entrar con Google o enlace.')) return
     const { error: e } = await supabase.rpc('usuario_reset_dispositivo', { p_usuario: usuario, p_dispositivo: dispositivo })
@@ -89,7 +99,7 @@ export default function Usuarios() {
               {usuarios.map((u, i) => (
                 <tr key={u.id}>
                   <td style={{ ...tdEstado(i % 2 === 1, u.activo ? OLIVA : GRIS), fontFamily: OSW, fontWeight: 700 }}>{u.nombre}</td>
-                  <td style={tdNeo(i % 2 === 1)}>{u.email ?? '—'}</td>
+                  <td style={tdNeo(i % 2 === 1)}>{!u.email || u.email.endsWith('.invalid') ? (u.perfil === 'repartidor' ? 'Sin correo · entra con nombre + PIN' : '—') : u.email}</td>
                   <td style={tdNeo(i % 2 === 1)}><BadgeNeo color={u.perfil === 'admin' ? NARANJA : CELESTE}>{u.perfil}</BadgeNeo></td>
                   <td style={tdNeo(i % 2 === 1)}>
                     <button onClick={() => setAbierto(abierto === u.id ? null : u.id)}
@@ -100,7 +110,8 @@ export default function Usuarios() {
                   <td style={tdNeo(i % 2 === 1)}><BadgeNeo color={u.activo ? OLIVA : GRIS}>{u.activo ? 'Puede entrar' : 'De baja'}</BadgeNeo></td>
                   <td style={{ ...tdNeo(i % 2 === 1), whiteSpace: 'nowrap' }}>
                     <span style={{ display: 'inline-flex', gap: 8 }}>
-                      <BotonNeo bg={BLANCO} onClick={() => setForm({ id: u.id, nombre: u.nombre, email: u.email ?? '', perfil: u.perfil })}>Editar</BotonNeo>
+                      <BotonNeo bg={BLANCO} onClick={() => setForm({ id: u.id, nombre: u.nombre, email: u.email?.endsWith('.invalid') ? '' : (u.email ?? ''), perfil: u.perfil })}>Editar</BotonNeo>
+                      {u.perfil === 'repartidor' && <BotonNeo bg={BLANCO} onClick={() => void ponerPin(u)}>PIN de entrada</BotonNeo>}
                       <BotonNeo bg={u.activo ? TERRA : OLIVA} onClick={() => guardar({ id: u.id, nombre: u.nombre, email: u.email ?? '', perfil: u.perfil, activo: !u.activo })}>
                         {u.activo ? 'Dar de baja' : 'Reactivar'}
                       </BotonNeo>

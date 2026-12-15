@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Delete, Fingerprint, Mail, Plus, X } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { leerAccesos, olvidarAcceso, entrarConPin, crearPin, LONGITUD_PIN } from '@/lib/accesoRapido'
+import { leerAccesos, olvidarAcceso, entrarConPin, entrarConNombre, crearPin, LONGITUD_PIN } from '@/lib/accesoRapido'
 import { huellaDisponible, registrarHuella, entrarConHuella } from '@/lib/passkey'
 import '@/styles/acceso.css'
 
@@ -208,10 +208,11 @@ function Entrada() {
   }
 
   async function probarPin(valor: string) {
-    if (!correo) { setPin(''); pedirEmail('Primero escribe tu correo.'); return }
+    if (!correo) { setPin(''); pedirEmail('Primero escribe tu correo o tu nombre.'); return }
     setError('')
     setEntrandoRapido(true)
-    const err = await entrarConPin(correo, valor)
+    // Sin «@» es un nombre: repartidores que entran con nombre + PIN puesto por Rubén
+    const err = correo.includes('@') ? await entrarConPin(correo, valor) : await entrarConNombre(email.trim(), valor)
     setEntrandoRapido(false)
     if (err) {
       setPin('')
@@ -321,11 +322,12 @@ function Entrada() {
           <input
             ref={emailRef}
             className="acc-email"
-            type="email"
+            type="text"
             inputMode="email"
             autoComplete="username"
-            placeholder="tu@correo.com"
-            aria-label="Correo"
+            autoCapitalize="none"
+            placeholder="tu correo o tu nombre"
+            aria-label="Correo o nombre"
             value={email}
             disabled={ocupado}
             onChange={e => setEmail(e.target.value)}

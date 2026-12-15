@@ -1,5 +1,5 @@
 // Función `acceso` — entrada rápida al ERP sin sesión (PIN por dispositivo y huella).
-// Acciones: metodos · pin-crear · pin-entrar · huella-registrar · huella-reto · huella-entrar
+// Acciones: metodos · pin-crear · pin-entrar · nombre-pin-entrar · huella-registrar · huella-reto · huella-entrar
 // pin-crear y huella-registrar exigen sesión real (Authorization: Bearer <jwt de usuario>).
 // pin-entrar y huella-entrar devuelven un token_hash de enlace mágico que el cliente canjea con verifyOtp.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -123,6 +123,32 @@ Deno.serve(async (req) => {
       const r = Array.isArray(data) ? data[0] : data
       if (r?.resultado !== 'ok') return json({ error: r?.resultado ?? 'incorrecto', bloqueado_hasta: r?.bloqueado_hasta ?? null, restantes: r?.restantes ?? 0 }, 403)
       return json({ token_hash: await enlaceMagico(u.email), email: u.email, nombre: u.nombre })
+    }
+
+    // Repartidores sin correo: nombre + PIN que pone un admin. Se les da un correo interno no enviable
+    // (…@sin-correo.davidparte.invalid) para tener sesión; cuando tengan Gmail, se cambia en Ajustes ▸ Usuarios.
+    if (accion === 'nombre-pin-entrar') {
+      const nombre = String(body.nombre ?? '').trim().replace(/[%_\\]/g, '')
+      if (!nombre || !dispositivo) return json({ error: 'nombre' }, 403)
+      const { data: us } = await sb.from('usuarios').select('id, nombre, email').ilike('nombre', nombre).eq('activo', true).eq('perfil', 'repartidor')
+      if (!us || us.length !== 1) return json({ error: 'nombre' }, 403)
+      const u = us[0]
+      const pin = String(body.pin ?? '')
+      const { data, error } = await sb.rpc('usuario_pin_comprobar', { p_id: u.id, p_pin: pin })
+      if (error) throw error
+      const r = Array.isArray(data) ? data[0] : data
+      if (r?.resultado !== 'ok') return json({ error: r?.resultado ?? 'incorrecto', bloqueado_hasta: r?.bloqueado_hasta ?? null, restantes: r?.restantes ?? 0 }, 403)
+      let email = u.email as string | null
+      if (!email) {
+        email = `repartidor-${u.id}@sin-correo.davidparte.invalid`
+        const { error: eE } = await sb.from('usuarios').update({ email }).eq('id', u.id)
+        if (eE) throw eE
+      }
+      const { error: eU } = await sb.auth.admin.createUser({ email, email_confirm: true })
+      if (eU && !/already|registered|exists/i.test(eU.message)) throw eU
+      // Mismo PIN para este aparato: la próxima vez sale «Hola, <nombre>» y entra solo con el PIN
+      await sb.rpc('acceso_pin_guardar', { p_usuario: u.id, p_dispositivo: dispositivo, p_pin: pin })
+      return json({ token_hash: await enlaceMagico(email), email, nombre: u.nombre })
     }
 
     if (accion === 'huella-registrar') {
