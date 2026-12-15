@@ -3,8 +3,8 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import {
   PANTALLAS, pantallasPermitidas, getConductor, getFurgonetaDe, getConductoresActivos, entregasPorDia, ultimaFechaEntregas,
-  lecturasDe, faltaKmSemana, calcularIncentivos, avisosDe, marcarLeido, lunesDe, ymd, fechaCorta, diasPeriodo, TIPOS_PERMISO,
-  type Pantalla, type Conductor, type Furgoneta, type EntregaDia, type EstadoIncentivo, type Aviso, type Solicitud, type Acuerdo, type Documento,
+  lecturasDe, faltaKmSemana, avisosDe, marcarLeido, lunesDe, ymd, fechaCorta, diasPeriodo, TIPOS_PERMISO,
+  type Pantalla, type Conductor, type Furgoneta, type EntregaDia, type Aviso, type Solicitud, type Acuerdo, type Documento,
 } from '@/lib/portal'
 import { INK, ARENA, ARENA_CL, BLANCO, GRIS, OLIVA, TERRA, NARANJA, AMBAR, CELESTE, MARINO, OSW, LEX } from '@/styles/neobrutal'
 import { Tarjeta, Titulo, Texto, Cifra, BotonGrande, Vacio, Pildora, campo, etiquetaCampo, rejilla, columna } from './ui'
@@ -12,7 +12,7 @@ import PortalKm from './PortalKm'
 import PortalFurgoneta from './PortalFurgoneta'
 
 /* Portal del repartidor: cada uno ve SOLO lo suyo (la base lo garantiza con RLS por rol).
-   Pantallas: Hoy · Mi trabajo · Kilómetros · Mi furgoneta · Vacaciones y permisos · Mis incentivos ·
+   Pantallas: Hoy · Mi trabajo · Kilómetros · Mi furgoneta · Vacaciones y permisos ·
    Mis acuerdos · Mi carpeta · Avisos. El admin puede verlo "como" cualquier repartidor. Letra grande, móvil primero. */
 
 export default function Portal() {
@@ -83,7 +83,6 @@ export default function Portal() {
         {pantalla === 'kilometros' && <PortalKm conductorId={conductorId} furgoneta={furgoneta} onGuardado={() => setTick(t => t + 1)} />}
         {pantalla === 'furgoneta' && <PortalFurgoneta conductorId={conductorId} furgoneta={furgoneta} />}
         {pantalla === 'permisos' && <Permisos conductorId={conductorId} conductor={conductor} />}
-        {pantalla === 'incentivos' && <Incentivos conductorId={conductorId} nombre={nombre} furgonetaId={furgoneta?.id ?? null} />}
         {pantalla === 'acuerdos' && <Acuerdos conductorId={conductorId} />}
         {pantalla === 'carpeta' && <Carpeta conductorId={conductorId} />}
         {pantalla === 'avisos' && <Avisos conductorId={conductorId} />}
@@ -110,7 +109,6 @@ function Hoy({ conductorId, nombre, furgoneta, ir }: { conductorId: string; nomb
   const [ultima, setUltima] = useState<string | null>(null)
   const [faltaKm, setFaltaKm] = useState(false)
   const [avisos, setAvisos] = useState<Aviso[]>([])
-  const [incentivos, setIncentivos] = useState<EstadoIncentivo[]>([])
   useEffect(() => {
     let vivo = true
     ultimaFechaEntregas(nombre).then(async f => {
@@ -123,7 +121,6 @@ function Hoy({ conductorId, nombre, furgoneta, ir }: { conductorId: string; nomb
     })
     if (furgoneta?.id) lecturasDe(furgoneta.id, 10).then(l => { if (vivo) setFaltaKm(faltaKmSemana(l)) })
     avisosDe(conductorId).then(a => { if (vivo) setAvisos(a.filter(x => !(x.leido_por ?? []).includes(conductorId))) })
-    calcularIncentivos(conductorId, nombre, furgoneta?.id ?? null).then(i => { if (vivo) setIncentivos(i) })
     return () => { vivo = false }
   }, [conductorId, nombre, furgoneta?.id])
 
@@ -156,17 +153,6 @@ function Hoy({ conductorId, nombre, furgoneta, ir }: { conductorId: string; nomb
           </>
         )}
       </Tarjeta>
-      {incentivos.length > 0 && (
-        <Tarjeta>
-          <Titulo>Tus incentivos este mes</Titulo>
-          {incentivos.map(i => (
-            <div key={i.regla.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', padding: '6px 0', borderBottom: `1px solid ${ARENA_CL}` }}>
-              <div><b>{i.regla.nombre}</b><Texto suave>{i.texto}</Texto></div>
-              <Pildora texto={i.conseguido ? `+${i.regla.premio_eur} €` : `${i.actual}/${i.objetivo}`} bg={i.conseguido ? OLIVA : GRIS} />
-            </div>
-          ))}
-        </Tarjeta>
-      )}
     </div>
   )
 }
@@ -195,10 +181,9 @@ function MiTrabajo({ nombre }: { nombre: string }) {
         <Tarjeta key={lunes}>
           <Titulo>Semana del {fechaCorta(lunes)} · {ds.reduce((s, d) => s + d.entregas, 0)} entregas</Titulo>
           {ds.map(d => (
-            <div key={d.fecha} style={{ display: 'grid', gridTemplateColumns: '1fr auto auto auto', gap: 10, padding: '6px 0', borderBottom: `1px solid ${ARENA_CL}`, fontSize: 15, fontWeight: 600 }}>
+            <div key={d.fecha} style={{ display: 'grid', gridTemplateColumns: '1fr auto auto', gap: 10, padding: '6px 0', borderBottom: `1px solid ${ARENA_CL}`, fontSize: 15, fontWeight: 600 }}>
               <span>{new Date(d.fecha + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}</span>
               <span style={{ fontFamily: OSW, color: OLIVA }}>{d.entregas} entr.</span>
-              <span style={{ color: GRIS }}>{Math.round(d.kilos)} kg</span>
               <span style={{ color: d.incidencias ? TERRA : GRIS }}>{d.incidencias ? `${d.incidencias} inc.` : '—'}</span>
             </div>
           ))}
@@ -260,25 +245,6 @@ function Permisos({ conductorId, conductor }: { conductorId: string; conductor: 
   )
 }
 
-function Incentivos({ conductorId, nombre, furgonetaId }: { conductorId: string; nombre: string; furgonetaId: string | null }) {
-  const [lista, setLista] = useState<EstadoIncentivo[] | null>(null)
-  useEffect(() => { calcularIncentivos(conductorId, nombre, furgonetaId).then(setLista) }, [conductorId, nombre, furgonetaId])
-  if (lista === null) return <Texto suave>Cargando…</Texto>
-  if (lista.length === 0) return <Vacio>No tienes incentivos configurados este mes.</Vacio>
-  return (
-    <div style={columna}>
-      {lista.map(i => (
-        <Tarjeta key={i.regla.id} color={i.conseguido ? OLIVA : INK}>
-          <Titulo>{i.regla.nombre}</Titulo>
-          <div style={rejilla(140)}>
-            <div><Cifra color={i.conseguido ? OLIVA : INK}>{i.actual}</Cifra><Texto suave>de {i.objetivo}</Texto></div>
-            <div><Cifra color={OLIVA}>{i.regla.premio_eur} €</Cifra><Texto suave>{i.conseguido ? 'Conseguido' : i.texto}</Texto></div>
-          </div>
-        </Tarjeta>
-      ))}
-    </div>
-  )
-}
 
 function Acuerdos({ conductorId }: { conductorId: string }) {
   const [lista, setLista] = useState<Acuerdo[]>([])

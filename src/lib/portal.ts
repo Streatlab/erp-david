@@ -16,7 +16,6 @@ export const PANTALLAS: { key: Pantalla; label: string }[] = [
   { key: 'kilometros', label: 'Kilómetros' },
   { key: 'furgoneta', label: 'Mi furgoneta' },
   { key: 'permisos', label: 'Vacaciones y permisos' },
-  { key: 'incentivos', label: 'Mis incentivos' },
   { key: 'acuerdos', label: 'Mis acuerdos' },
   { key: 'carpeta', label: 'Mi carpeta' },
   { key: 'avisos', label: 'Avisos' },

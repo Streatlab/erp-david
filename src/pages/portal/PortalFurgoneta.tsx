@@ -57,7 +57,7 @@ export default function PortalFurgoneta({ conductorId, furgoneta }: { conductorI
   }
   useEffect(() => { cargar() }, [furgoneta?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!furgoneta) return <Vacio>No tienes furgoneta asignada. Habla con Rubén para que te la asigne.</Vacio>
+  if (!furgoneta) return <Vacio>No tienes furgoneta asignada. Habla con David para que te la asigne.</Vacio>
 
   const fechaItv = itv?.proxima_fecha ?? furgoneta.itv_fecha
   const fechaSeguro = seguro?.fecha_renovacion ?? furgoneta.seguro_fecha_vencimiento
@@ -75,7 +75,7 @@ export default function PortalFurgoneta({ conductorId, furgoneta }: { conductorI
     })
     setEnviando(false)
     if (error) { setMsg({ t: 'No se ha podido enviar. Prueba otra vez.', c: TERRA }); return }
-    setMsg({ t: 'Aviso enviado. Rubén ya lo ve.', c: OLIVA })
+    setMsg({ t: 'Aviso enviado. David ya lo ve.', c: OLIVA })
     setTexto(''); setFoto(null); setAbierto(false)
     cargar()
   }
@@ -93,14 +93,14 @@ export default function PortalFurgoneta({ conductorId, furgoneta }: { conductorI
         <Tarjeta color={colorPlazo(dItv)}>
           <Etiqueta>ITV</Etiqueta>
           <Cifra size={26} color={colorPlazo(dItv)}>{textoPlazo(dItv)}</Cifra>
-          <Texto suave>{fechaItv ? fechaLarga(fechaItv) : 'Rubén tiene que apuntar la fecha'}</Texto>
+          <Texto suave>{fechaItv ? fechaLarga(fechaItv) : 'David tiene que apuntar la fecha'}</Texto>
           {itv?.estacion && <Texto suave>Estación: {itv.estacion}</Texto>}
         </Tarjeta>
 
         <Tarjeta color={kmRev === null ? GRIS : kmRev < 0 ? TERRA : kmRev <= 2000 ? NARANJA : OLIVA}>
           <Etiqueta>Próxima revisión</Etiqueta>
           <Cifra size={26}>{kmRev === null ? 'Sin dato' : kmRev < 0 ? `Pasada ${(-kmRev).toLocaleString('es-ES')} km` : `En ${kmRev.toLocaleString('es-ES')} km`}</Cifra>
-          <Texto suave>{furgoneta.km_proxima_revision ? `A los ${furgoneta.km_proxima_revision.toLocaleString('es-ES')} km` : 'Rubén tiene que apuntarla'}</Texto>
+          <Texto suave>{furgoneta.km_proxima_revision ? `A los ${furgoneta.km_proxima_revision.toLocaleString('es-ES')} km` : 'David tiene que apuntarla'}</Texto>
         </Tarjeta>
 
         <Tarjeta color={colorPlazo(dSeg)}>
@@ -114,7 +114,7 @@ export default function PortalFurgoneta({ conductorId, furgoneta }: { conductorI
       <Tarjeta color={TERRA}>
         <Titulo>¿Algún golpe, avería o multa?</Titulo>
         {!abierto ? (
-          <BotonGrande bg={TERRA} onClick={() => { setAbierto(true); setMsg(null) }}><AlertTriangle size={20} /> Avisar a Rubén</BotonGrande>
+          <BotonGrande bg={TERRA} onClick={() => { setAbierto(true); setMsg(null) }}><AlertTriangle size={20} /> Avisar a David</BotonGrande>
         ) : (
           <div style={columna}>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
