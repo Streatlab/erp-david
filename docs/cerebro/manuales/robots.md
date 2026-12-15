@@ -18,3 +18,4 @@ Fuente de verdad: lo desplegado en Supabase. Copia y tabla completa en `supabase
 1. Leer lo desplegado (no fiarse solo de la copia del repo).
 2. Cambiar, desplegar y probar con una llamada real; mirar la respuesta.
 3. Actualizar la copia del repo y el README. Las llaves no se guardan en el repo.
+- 🟥 (Rubén 15-dic): ANTES de lanzar cualquier formulario, ventana de permiso o aviso para Rubén (claves, secretos, conexiones), explicarle en 2-3 líneas qué le va a salir, qué tiene que escribir exactamente y dónde. Nunca lanzarlo sin explicar.
