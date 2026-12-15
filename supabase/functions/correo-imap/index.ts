@@ -101,7 +101,8 @@ Deno.serve(async (req: Request) => {
     await sb.from('robot_salud').upsert([{ fuente: 'cartero_juan', ultima_ejecucion: new Date().toISOString(), ultimo_dato: new Date().toISOString().slice(0, 10), estado, detalle: det.slice(0, 500) }], { onConflict: 'fuente' });
     return Response.json(res);
   } catch (e) {
-    const msg = String((e as Error)?.message ?? e);
+    const x = e as any; // imapflow trae el motivo real en responseText / authenticationFailed
+    const msg = [String(x?.message ?? e), x?.authenticationFailed ? 'CLAVE RECHAZADA por el servidor de correo' : '', x?.responseText ?? '', x?.serverResponseCode ?? '', x?.code ?? ''].filter(Boolean).join(' · ');
     await log('error', msg);
     await sb.from('robot_salud').upsert([{ fuente: 'cartero_juan', ultima_ejecucion: new Date().toISOString(), estado: 'error', detalle: msg.slice(0, 500) }], { onConflict: 'fuente' });
     return Response.json({ error: msg, ...res }, { status: 500 });
