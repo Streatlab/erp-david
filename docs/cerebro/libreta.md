@@ -1,4 +1,5 @@
 # Libreta David
+Relevo → DAVID_4: https://claude.ai/code/session_01BRB4rs2UPFPCLdkCBEHUzh (saliente: DAVID_3, 15-dic). Relevos: pedirlos directo al Portero (art. 22 nuevo).
 Relevo → DAVID_3: https://claude.ai/code/session_01BRB4rp7FmsFxoC9WjkREEZ (saliente: DAVID_2, session_01BRB4rnsvKLiY8z3Yp6Ltoi)
 Número de chat: 10 (renumerado por Rubén 8-dic; antes 9). El sufijo de relevo no cambia: «10. DAVID_3».
 Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera.md
