@@ -11,6 +11,8 @@ Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera
 5. 7-dic: Cade autoriza los días 2-6 nov de 9721 y 9723 → facturas adicionales de Juan 24 (9721) y 25 (9723), 750 + IVA = 907,50 € cada una, fecha 30-nov (rehechas 9-dic), periodo nov, en la base y entregadas en el chat (PDF/Excel/relación). La próxima de Prior (15-dic) será la 26.
 6. 7-dic: relevo igual que todos los chats (art. 20) y candados Stop de contexto y libreta instalados (texto de Z_18).
 
+7. 15-dic: portal del repartidor sin incentivos ni kg y avisos de furgoneta a David (b6506cb, falta «publica»). Nóminas en «Mi carpeta» con robot de Gestorum (gestorum.eportal.es, cliente 13879 Juan Rus Martínez; acceso guardado en robot_credenciales gestorum/nominas). Al entrar sale «Solicitud de Alta cliente»: pulsar Cancelar y luego el aspa (Rubén). Falta: acceso de esta sesión a la web para montarlo; correos de Joel, Juan y Saad para el portal.
+
 ## Decisiones vigentes de Rubén
 - 9-dic 🟥: toda factura de un mes, con fecha del último día de ese mes (adicionales incluidas). Facturas 24 y 25 rehechas a 30-nov.
 - 7-dic: relevo 65/70/75 con botón Sí/Espera; «relevo» o «guarda ya» al momento; «Vamos por aquí» a Z (protocolo 63, con Portero).
