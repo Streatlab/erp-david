@@ -10,7 +10,7 @@ Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera
 4. Seguridad: tareas 1-2 del tablero (llaves banco/correo y llaves antiguas de la base) al recuperar Vercel. SPC 24-nov justificado por Cade; correo SPC general en borrador de Gmail de David.
 5. Tarjeta 🟥 15-dic: explicar SIEMPRE antes de lanzar un formulario o permiso a Rubén (manual de robots). Chat n.º 10.
 
-6. Cobros nov de Cade (17-dic) CUADRADOS: David 4.313,00 = fra 36 menos confirming (0,99 %). Juan 12.484,97 = fras 21-25 menos 1 día (150 € + IVA) que Cade deja para la liquidación de diciembre (dicho por Rubén) menos confirming (0,92 %). Confirming = 0,9-1,2 % según mes: NO reclamar. Vigilar: en la liquidación de diciembre debe venir ese día extra de 9721 o 9723 (150 € + IVA).
+6. Cobros nov de Cade (17-dic) CUADRADOS: David 4.313,00 = fra 36 menos confirming (0,99 %). Juan 12.484,97 = fras 21-25 menos 1 día (150 € + IVA) que Cade deja para la liquidación de diciembre (dicho por Rubén) menos confirming (0,92 %). Confirming = 0,9-1,2 % según mes: NO reclamar. Diciembre (Rubén 17-dic): ese día (150 € + IVA = 181,50 €) ya está facturado en la 24/25 → NO se mete en la factura de diciembre; Cade debe sumarlo en el PAGO de diciembre de Juan. Al cobrar diciembre, comprobar que el ingreso incluye esos 181,50 € (menos confirming).
 
 ## Decisiones vigentes de Rubén
 - 9-dic 🟥: toda factura de un mes, con fecha del último día de ese mes (adicionales incluidas). Facturas 24 y 25 rehechas a 30-nov.
