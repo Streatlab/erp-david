@@ -10,6 +10,8 @@ Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera
 4. Seguridad: tareas 1-2 del tablero (llaves banco/correo y llaves antiguas de la base) al recuperar Vercel. SPC 24-nov justificado por Cade; correo SPC general en borrador de Gmail de David.
 5. Tarjeta 🟥 15-dic: explicar SIEMPRE antes de lanzar un formulario o permiso a Rubén (manual de robots). Chat n.º 10.
 
+6. Cobros nov de Cade (17-dic): David fra 36 4.356,00 → cobrado 4.313,00 (11-dic), faltan 43,00. Juan fras 21-25 12.782,62 → cobrado 12.484,97 (14-dic), faltan 297,65 (~128 = el 1 % de siempre + ~170 sin explicar). Fras 24 y 25 enviadas a Cade por Rubén fuera del ERP (sin PDF en el ERP: concepto demasiado largo). Correos de reclamación redactados para David y Juan a proveedor@cade-distribucion.com; sin enviar. Desde julio Cade descuenta ~1 % en cada pago: preguntar si está pactado.
+
 ## Decisiones vigentes de Rubén
 - 9-dic 🟥: toda factura de un mes, con fecha del último día de ese mes (adicionales incluidas). Facturas 24 y 25 rehechas a 30-nov.
 - 7-dic: relevo 65/70/75 con botón Sí/Espera; «relevo» o «guarda ya» al momento; «Vamos por aquí» a Z (protocolo 63, con Portero).
