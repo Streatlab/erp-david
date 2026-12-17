@@ -1,4 +1,4 @@
-// FACTURA PDF — ERP David (v3: números alineados sin solapes y comprobación antes de guardar). Mismo formato que la plantilla Excel de David y Juan (negro y gris, sin color).
+// FACTURA PDF — ERP David (v4: concepto largo en varias líneas; v3: números alineados sin solapes y comprobación antes de guardar). Mismo formato que la plantilla Excel de David y Juan (negro y gris, sin color).
 // POST { factura_id }  → guarda el PDF en bucket documentacion/facturas/... y devuelve enlace firmado.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { PDFDocument, StandardFonts, rgb } from 'npm:pdf-lib@1.17.1';
@@ -57,8 +57,17 @@ Deno.serve(async (req) => {
     y -= 24;
     const base = Number(f.base_imponible);
     const concepto = f.concepto ?? 'Reparto a domicilio';
-    t(concepto, 55, y); tr('1', 385, y); tr(base.toLocaleString('es-ES', { minimumFractionDigits: 2 }), 455, y); tr(eur(base), 545, y);
-    if (55 + R.widthOfTextAtSize(concepto, 9) + 8 > 385 - R.widthOfTextAtSize('1', 9) - 20) choques.push('concepto demasiado largo');
+    // Concepto largo: se parte en varias líneas (máx. 4) dentro de su columna en vez de pisar UD/SERVICIO.
+    const anchoMax = 385 - R.widthOfTextAtSize('1', 9) - 20 - 55 - 8;
+    const lineasConcepto: string[] = [];
+    for (const palabra of concepto.split(/\s+/)) {
+      const ult = lineasConcepto[lineasConcepto.length - 1];
+      if (ult !== undefined && R.widthOfTextAtSize(ult + ' ' + palabra, 9) <= anchoMax) lineasConcepto[lineasConcepto.length - 1] = ult + ' ' + palabra;
+      else lineasConcepto.push(palabra);
+    }
+    lineasConcepto.forEach((l, i) => t(l, 55, y - i * 12));
+    tr('1', 385, y); tr(base.toLocaleString('es-ES', { minimumFractionDigits: 2 }), 455, y); tr(eur(base), 545, y);
+    if (lineasConcepto.length > 4 || lineasConcepto.some(l => R.widthOfTextAtSize(l, 9) > anchoMax)) choques.push('concepto demasiado largo');
 
     const iva = Math.round(base * Number(f.iva_pct ?? 21)) / 100;
     const totl = Math.round((base + iva) * 100) / 100;
