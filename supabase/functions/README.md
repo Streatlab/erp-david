@@ -15,6 +15,7 @@ Copia en el repositorio de lo que está desplegado en Supabase (proyecto rribmlu
 | factura-pdf | PDF de una factura emitida | Desde Facturación |
 | facturas-paquete | Excel + PDF de facturas y relación; ZIP o borrador de correo (nunca envía) | Desde Facturación |
 | documentacion-subir | Clasifica los certificados que se suben para Cade | Desde Documentación Cade |
+| recordatorios | Correo diario a Rubén por cada recordatorio activo (tabla recordatorios) hasta marcarlo hecho | 8:20 Madrid (cron recordatorios-diario) |
 | nominas-subir | Guarda cada nómina de Gestorum (PDF) en el cubo privado «nominas» y la apunta en «Mi carpeta» del repartidor (por DNI; si no, por nombre cotejado con el PDF). Solo entra el robot de GitHub (sello OIDC de nominas-gestorum.yml en master); el token manual está desactivado | Robot mensual en GitHub Actions: días 2, 6 y 12, 7:23 |
 | factura-prior | Factura de Juan a Muestrarios Prior (4×600 € + IVA): la registra, hace el PDF, crea tarea en Hoy y avisa por WhatsApp (PDF a Rubén, texto a David) | Días 1 y 16 a las 8:30/9:30 (cron factura-prior-quincenal) |
 | aviso-vehiculos | WhatsApp (temas todo/flota) y correo a Rubén con ITV, seguros, recibos y revisiones de cada furgoneta que entran en plazo; una vez por tramo (preaviso, 15, 7, 1, 0 días; semanal si vencido) | Cada mañana 8:05 (cron aviso-vehiculos-diario) |

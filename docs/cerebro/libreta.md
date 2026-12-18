@@ -12,6 +12,8 @@ Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera
 
 6. Cobros nov de Cade (17-dic) CUADRADOS: David 4.313,00 = fra 36 menos confirming (0,99 %). Juan 12.484,97 = fras 21-25 menos 1 día (150 € + IVA) que Cade deja para la liquidación de diciembre (dicho por Rubén) menos confirming (0,92 %). Confirming = 0,9-1,2 % según mes: NO reclamar. Diciembre (Rubén 17-dic): ese día (150 € + IVA = 181,50 €) ya está facturado en la 24/25 → NO se mete en la factura de diciembre; Cade debe sumarlo en el PAGO de diciembre de Juan. Al cobrar diciembre, comprobar que el ingreso incluye esos 181,50 € (menos confirming).
 
+7. Recordatorio diario (18-dic) a ruben@streatlab.com: «deducir el IVA de las furgonetas antes de fin de año». Sale cada día a las 8:20 hasta que Rubén diga que está hecho → poner activo=false en recordatorios (id 1). No había nada anotado antes sobre este tema en el repo.
+
 ## Decisiones vigentes de Rubén
 - 9-dic 🟥: toda factura de un mes, con fecha del último día de ese mes (adicionales incluidas). Facturas 24 y 25 rehechas a 30-nov.
 - 7-dic: relevo 65/70/75 con botón Sí/Espera; «relevo» o «guarda ya» al momento; «Vamos por aquí» a Z (protocolo 63, con Portero).
