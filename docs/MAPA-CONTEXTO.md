@@ -4,8 +4,8 @@ Orientarse sin explorar el repo. Actualizado: 19 nov 2026.
 
 ## Negocio
 - David: autónomo subcontratista de Cade. Reparte para Mercadona, Carrefour, Lidl y Día en Alcoi y Ontinyent.
-- Códigos Cade → repartidor: 9392 David · 939 Joel · 9391 Saad · 972 Juan.
-- Emisores: hasta 31-ago-2026 David factura 9392/939/9391 y Juan 972; desde 1-sep-2026 David solo 9392 y Juan 972/939/9391 (`emisores_transportistas`, `emisor_de()`).
+- Códigos Cade → repartidor: 9392 David · 939 Joel · 9391 Saad · 972 Juan (reparto antiguo; quién lleva hoy 9391, 9721 y 9723, sin confirmar).
+- Emisores: hasta 31-ago-2026 David factura 9392/939/9391 y Juan 972; desde 1-sep-2026 David solo 9391 (confirmado por Rubén 3-dic) y Juan los demás (972, 9721, 9723) (`emisores_transportistas`, `emisor_de()`).
 - Facturación total del negocio = suma de los 4 códigos (`v_facturacion_total_david`).
 
 ## Infraestructura

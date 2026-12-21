@@ -28,3 +28,5 @@ Solo lo comprobado en la base de David (`rribmludsuirmyprfkop`) a 19-nov-2026.
 - Facturas Juan 16-17 de Muestrarios (octubre) chocan de número con las 16-18 de Cade: Rubén decidió dejarlas (16-nov).
 
 - Pendiente de Cade (17-dic): 1 día de 9721/9723 (2-6 nov) ya facturado en fras 24/25 de Juan; Cade lo pagará con la liquidación de diciembre. No volver a facturarlo: al facturar diciembre de Juan, si la liquidación de Cade trae ese día, quitarlo de la factura; al cobrar, el pago debe traer 181,50 € de más (menos confirming).
+- Entrega de facturas (Rubén 3-dic): cada factura se entrega en el chat en PDF y Excel, con el formato definido, más la relación anual actualizada.
+- WhatsApp de facturación del mes (Rubén 14-dic): solo 3 números: total de Juan, total de David y total de todo.

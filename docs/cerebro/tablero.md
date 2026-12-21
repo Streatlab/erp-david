@@ -1,5 +1,5 @@
 # Tablero David
-Chat a cargo: DAVID_3 (desde 20-nov-2026, relevo de DAVID_2). Número de chat: 10 (desde 8-dic).
+Chat a cargo: DAVID_4 (desde 15-dic-2026, relevo de DAVID_3). Número de chat: 10 (desde 8-dic).
 Tablero publicado (página de Rubén): https://claude.ai/artifact/VenNTdawcEWqdTXrfUB5t1 — formato del tablero de Z, filas en su base (colección tareas). NO republicar la página: solo escribir filas. Cada fila: título + 1 línea + «· Chat: NOMBRE». Máx 3 en curso y 3 latentes (con qué vigila, de qué depende, cuándo se revisa).
 Regla (Rubén 17-nov): lo verde se duplica en «Hechas» (fila tNNh, hecha_en en hora de España) y se quita de arriba.
 Prioridad: 🔴 urgente · 🟡 media · 🟢 baja.
@@ -9,18 +9,22 @@ Prioridad: 🔴 urgente · 🟡 media · 🟢 baja.
 |---|---|---|---|---|
 | 1 | 🔴 | Seguridad: cambiar llaves de conectar banco y correo | PENDIENTE | Van en la web; al recuperar Vercel |
 | 2 | 🔴 | Seguridad: cambiar llaves antiguas de la base | PENDIENTE | Hay que ponerlas en Vercel; al recuperar Vercel |
-| 3 | 🔴 | Factura nov de Juan + sus documentos Cade | PENDIENTE | David ya hecho (fra 36). Falta que Rubén pase lo de Juan |
 | 4 | 🔴 | Cargar pólizas y préstamos REALES de las 4 furgonetas | PENDIENTE | Falta que Rubén/David aporten las pólizas y contratos (no están en Drive). El relleno ya no avisa ni se enseña |
 | 5 | 🟡 | Rubén confirma el ciclo de pago de Cade (apuntado: del 11 al 20 del mes siguiente) | PENDIENTE | Dato del banco ya cargado como «pendiente de confirmar» |
 | 6 | 🟡 | Turnos partidos: ¿1.500 € netos o brutos? y convenio de David (gestoría) | PENDIENTE | Cálculo en libreta 17-nov |
 | 7 | 🟡 | Running (`/running`): rótulos de canales heredados de otro negocio; adaptar o retirar | PENDIENTE | Módulo vivo (Cierre de mes lo enlaza); decide Rubén |
-| 8 | 🟡 | Comprobar la primera factura automática de Prior (nº 20, fecha 30-nov) | LATENTE | Aviso programado 1-dic 8:45; avisar a Rubén con el resultado |
+| 11 | 🔴 | IVA de las 4 furgonetas: 303 del 4T sin gestoría (1-30 ene 2027) | PENDIENTE | Faltan facturas de compra, 303 anteriores y certificado digital |
+| 12 | 🔴 | Renovar bancos: BBVA y N26 (28-dic), CaixaBank (2-ene) | PENDIENTE | Lo hace Rubén/David desde el ERP |
 | 9 | 🟢 | Quitar 2 índices duplicados de la base (conciliación y liquidaciones) | PENDIENTE | Preparado; la base pide confirmación de Rubén al ejecutarlo |
 | 10 | 🟢 | Avisos del revisor de código: quedan 206 con la cuenta completa (antes 211) | LATENTE | Sin efecto en la web; resto toca Running (decisión de Rubén), copias de robots o tipos |
 
 ## Hechas
 | n | Tarea | hecha_en | Nota |
 |---|---|---|---|
+| t24h | Facturas nov de Juan (21-25) y David (36), cobradas y cuadradas | 17-dic-2026 | |
+| t25h | Primera factura automática Prior (nº 20) | 1-dic-2026 | |
+| t26h | Robot de nóminas de Gestorum | 15-dic-2026 11:51 | |
+| t27h | Entrada de repartidores con nombre + PIN | 15-dic-2026 12:29 | |
 | t01h | Corregir RULES.md (publicar directo + PINs) | 11-nov-2026 (hora no anotada) | |
 | t02h | Cambio real de PINs | 11-nov-2026 (hora no anotada) | |
 | t05h | Lector de liquidaciones Cade (T6) | comprobado 17-nov-2026 20:40 | 42 liquidaciones y 1.021 líneas leídas; última 10-nov |
