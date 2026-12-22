@@ -1,7 +1,7 @@
 # Tablero David
 Chat a cargo: DAVID_4 (desde 15-dic-2026, relevo de DAVID_3). Número de chat: 10 (desde 8-dic).
 Tablero publicado (página de Rubén): https://claude.ai/artifact/VenNTdawcEWqdTXrfUB5t1 — formato del tablero de Z, filas en su base (colección tareas). NO republicar la página: solo escribir filas. Cada fila: título + 1 línea + «· Chat: NOMBRE». Máx 3 en curso y 3 latentes (con qué vigila, de qué depende, cuándo se revisa).
-Regla (Rubén 17-nov): lo verde se duplica en «Hechas» (fila tNNh, hecha_en en hora de España) y se quita de arriba.
+Regla (Rubén 22-dic: «que renumeren las tareas cuando alguna esté completada o cancelada […] en tableros solo 1, 2, 3»): al cerrar, solo se cambia el estado de la fila a «hecha» o «cancelada»; la página renumera sola y lo hecho baja sin número. Con Rubén se usa el número que se ve en pantalla. Sustituye a la copia en fila tNNh (17-nov).
 Prioridad: 🔴 urgente · 🟡 media · 🟢 baja.
 
 ## Pendientes
@@ -9,12 +9,12 @@ Prioridad: 🔴 urgente · 🟡 media · 🟢 baja.
 |---|---|---|---|---|
 | 1 | 🔴 | Seguridad: cambiar llaves de conectar banco y correo | PENDIENTE | Van en la web; al recuperar Vercel |
 | 2 | 🔴 | Seguridad: cambiar llaves antiguas de la base | PENDIENTE | Hay que ponerlas en Vercel; al recuperar Vercel |
-| 4 | 🔴 | Cargar pólizas y préstamos REALES de las 4 furgonetas | PENDIENTE | Falta que Rubén/David aporten las pólizas y contratos (no están en Drive). El relleno ya no avisa ni se enseña |
-| 5 | 🟡 | Rubén confirma el ciclo de pago de Cade (apuntado: del 11 al 20 del mes siguiente) | PENDIENTE | Dato del banco ya cargado como «pendiente de confirmar» |
-| 6 | 🟡 | Turnos partidos: ¿1.500 € netos o brutos? y convenio de David (gestoría) | PENDIENTE | Cálculo en libreta 17-nov |
-| 7 | 🟡 | Running (`/running`): rótulos de canales heredados de otro negocio; adaptar o retirar | PENDIENTE | Módulo vivo (Cierre de mes lo enlaza); decide Rubén |
-| 11 | 🔴 | IVA de las 4 furgonetas: 303 del 4T sin gestoría (1-30 ene 2027) | PENDIENTE | Faltan facturas de compra, 303 anteriores y certificado digital |
-| 12 | 🔴 | Renovar bancos: BBVA y N26 (28-dic), CaixaBank (2-ene) | PENDIENTE | Lo hace Rubén/David desde el ERP |
+| 3 | 🔴 | Cargar pólizas y préstamos REALES de las 4 furgonetas | PENDIENTE | Falta que Rubén/David aporten las pólizas y contratos (no están en Drive). El relleno ya no avisa ni se enseña |
+| 4 | 🟡 | Rubén confirma el ciclo de pago de Cade (apuntado: del 11 al 20 del mes siguiente) | PENDIENTE | Dato del banco ya cargado como «pendiente de confirmar» |
+| 5 | 🟡 | Turnos partidos: ¿1.500 € netos o brutos? y convenio de David (gestoría) | PENDIENTE | Cálculo en libreta 17-nov |
+| 6 | 🟡 | Running (`/running`): rótulos de canales heredados de otro negocio; adaptar o retirar | PENDIENTE | Módulo vivo (Cierre de mes lo enlaza); decide Rubén |
+| 7 | 🔴 | IVA de las 4 furgonetas: 303 del 4T sin gestoría (1-30 ene 2027) | PENDIENTE | Faltan facturas de compra, 303 anteriores y certificado digital |
+| 8 | 🔴 | Renovar bancos: BBVA y N26 (28-dic), CaixaBank (2-ene) | PENDIENTE | Lo hace Rubén/David desde el ERP |
 | 9 | 🟢 | Quitar 2 índices duplicados de la base (conciliación y liquidaciones) | PENDIENTE | Preparado; la base pide confirmación de Rubén al ejecutarlo |
 | 10 | 🟢 | Avisos del revisor de código: quedan 206 con la cuenta completa (antes 211) | LATENTE | Sin efecto en la web; resto toca Running (decisión de Rubén), copias de robots o tipos |
 
