@@ -18,18 +18,36 @@
     "baseRef": "head"
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "WrapUp",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/avisos.py\" pre",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-memoria.py\"",
-            "timeout": 10
-          },
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/avisos.py\" stop",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-libreta.py\"",
-            "timeout": 10
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/avisos.py\" prompt",
+            "timeout": 20
           }
         ]
       }
