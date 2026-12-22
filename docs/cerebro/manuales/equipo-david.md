@@ -14,3 +14,10 @@
 1. Un artefacto se cambia siempre en su misma dirección; uno nuevo, solo con el sí de Rubén. Leer la versión viva antes de publicar.
 2. Arriba, fila de botones (34 px, esquinas 8 px, letra 13 px, colores de la página): el actual en negrita, los demás vigentes con enlace `_top`, y «Más (n)» con antiguos y dudosos.
 3. Vigente: Pendientes David. En «Más», por confirmar con Rubén: Mejoras ERP David, Auditoría ERP David, Cetelem y gastos fijos CaixaBank, Movimientos por categorizar.
+
+## Internet (ley de Rubén, 22-dic, chat de Z: «cuando ellos quieran alguna especial, me la piden a mí»)
+1. Lo de fuera que puede cambiar (precios, normas, condiciones) se busca sin que lo pida; nunca de memoria. Primero el buscador, luego abrir la página y citarla.
+2. Web cerrada: mirar el entorno, una línea a Rubén (qué web y para qué) y la tarjeta en el mismo turno; él acepta o no. Máx. 20 webs por tarjeta. Solo añadir webs concretas; nunca acceso sin límites ni claves.
+3. Si la web rechaza robots, no se rodea: otra fuente o captura.
+4. Web que valga para todos los chats: decírselo a Z, que la revisa.
+5. Nunca meter en un buscador datos de clientes, empleados o cifras.
