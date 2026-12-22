@@ -1,6 +1,6 @@
 # Libreta David
-Relevo → DAVID_4: https://claude.ai/code/session_01BRB4rs2UPFPCLdkCBEHUzh (saliente: DAVID_3, session_01BRB4rp7FmsFxoC9WjkREEZ). Portero avisado 15-dic (fila 10). Relevos: pedirlos directo al Portero (art. 22 nuevo).
-Número de chat: 10 (renumerado por Rubén 8-dic; antes 9). El sufijo de relevo no cambia: «10. DAVID_4».
+Relevo → DAVID_4: https://claude.ai/code/session_01BRB4rs2UPFPCLdkCBEHUzh (saliente: DAVID_3, session_01BRB4rp7FmsFxoC9WjkREEZ). Portero avisado 15-dic (fila 10). Sin relevos desde el 22-dic (art. 20).
+Chat fijo: «10. DAVID», sin número de relevo (Rubén 22-dic).
 Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera.md
 
 ## Vamos por aquí (DAVID_3 → relevo, 15-dic; Rubén dijo «relevo»)
@@ -20,7 +20,7 @@ Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera
 ## Decisiones vigentes de Rubén
 - 20-dic: IVA de furgonetas → opción A: lo prepara el chat (cifras, 303 del 4T casilla a casilla, libro de inversiones) y lo presentan David/Rubén con el certificado de David, SIN gestoría. Avisar a la gestoría para que no presente el 4T si lo lleva ella. Devolución (no compensar). Plazo 1-30 ene 2027.
 - 9-dic 🟥: toda factura de un mes, con fecha del último día de ese mes (adicionales incluidas). Facturas 24 y 25 rehechas a 30-nov.
-- 7-dic: relevo 65/70/75 con botón Sí/Espera; «relevo» o «guarda ya» al momento; «Vamos por aquí» a Z (protocolo 63, con Portero).
+- 22-dic: sin relevos (constitución art. 20); solo si Rubén escribe «relevo».
 - 4-dic (Z_17): antes de responder, tablero y libreta subidos; máx. 8 líneas; sin «voy a / he hecho / ya he»; no repetir lo ya pedido.
 - 24-nov: en una respuesta, cada resumen, cifra o pregunta sale UNA sola vez.
 - 22-nov: lo que pida va SIEMPRE dentro de la conversación (tablas y ficheros incluidos).

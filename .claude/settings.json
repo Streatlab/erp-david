@@ -23,12 +23,24 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-contexto.py\"",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-memoria.py\"",
             "timeout": 10
           },
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-libreta.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/tras-resumen.py\"",
             "timeout": 10
           }
         ]

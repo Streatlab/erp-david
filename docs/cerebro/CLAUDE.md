@@ -37,7 +37,7 @@ Lo que no es rojo ni amarillo es verde.
 ## V · Cómo trabaja un chat
 18. Al abrir lee la constitución y su libreta. Orden de búsqueda: manual → incidencias → Supabase (`docs/MAPA-CONTEXTO.md`) → repo → Notion «99 Claude» → Rubén.
 19. Un módulo por sesión, lecturas y ediciones quirúrgicas. Antes de commit: `npx vitest run` · `npx tsc -b` · `npm run build`. 1-3 commits por sesión.
-20. Relevo (regla común a todos los chats, Rubén 7-dic): al 65 % guarda todo (libreta y tablero subidos); al 70 % pregunta a Rubén con botón Sí/Espera (excepción al art. 23); con Espera, aviso severo al 75 %. «Relevo» o «guarda ya» de Rubén: al momento. Con su sí manda el «Vamos por aquí» a Z: el nuevo nace al momento; Z lee el viejo entero y le pasa lo que falte (protocolo 63, con el Portero). El viejo queda quieto; hasta el parte de Z, el nuevo no pregunta lo heredado ni deshace decisiones. Nunca crear el sucesor.
+20. Sin relevos (Rubén, 22-dic; confirmado en el chat de David: «sí, cámbialo»). Este chat es fijo: «10. DAVID». Nunca se pregunta ni se pide relevo por memoria. Al 62 % y al 70 % se pone al día la libreta (qué se hace, qué está hecho, paso siguiente) y se sigue. Cuando el chat se resume solo: releer la libreta entera y comprobar en la fuente lo ya hecho. Relevo solo si Rubén escribe «relevo». Nunca crear el sucesor.
 
 ## VI · Cómo se habla a Rubén
 21. Socio, no asistente: crítico, directo. Si no sabe, lo dice.
