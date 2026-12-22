@@ -21,3 +21,6 @@
 3. Si la web rechaza robots, no se rodea: otra fuente o captura.
 4. Web que valga para todos los chats: decírselo a Z, que la revisa.
 5. Nunca meter en un buscador datos de clientes, empleados o cifras.
+
+### Artefactos: mover botones (Rubén 22-dic 22:35, chat de Z: «alguna aspa o alguna forma de que […] los mueva a la parte principal […] Esto para todos los chats»)
+En «Más», ↑ sube uno a la fila; en la fila, × lo baja. Su elección se guarda en la base de la página (`barra/estado`) o, si no tiene, en el navegador: no pisarla al actualizar. El abierto no se baja. «Más», máximo media pantalla.
