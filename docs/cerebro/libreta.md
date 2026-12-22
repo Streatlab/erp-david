@@ -3,7 +3,12 @@ Relevo → DAVID_4: https://claude.ai/code/session_01BRB4rs2UPFPCLdkCBEHUzh (sal
 Chat fijo: «10. DAVID», sin número de relevo (Rubén 22-dic).
 Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera.md
 
-## Vamos por aquí (DAVID_3 → relevo, 15-dic; Rubén dijo «relevo»)
+## Vamos por aquí (10. DAVID, 22-dic)
+AHORA: nada a medias. PASO SIGUIENTE: esperar a Rubén (bancos, papeles del IVA, 3 preguntas de «Abierto»). Hecho el 22-dic: sin relevos (commit 8b4b60e; Rubén: «sí, cámbialo»); avisos en `.claude/hooks/stop-memoria.py` y `tras-resumen.py`.
+En `trabajo` sin publicar: solo notas, avisos del chat y copias de robots ya desplegados (recordatorios, factura-pdf v4, correo-imap v4). No hace falta «publica».
+Correo de Juan (admin@streatlab.com): Rubén no quiso dar la clave (15-dic, «para qué quieres el correo de Juan»). No volver a pedirla; las liquidaciones de Juan de diciembre habrá que pedírselas a él a primeros de enero.
+Facturas 24 y 25 de Juan: las envió Rubén; el PDF bueno es el suyo (concepto «días 2 a 6»). No regenerarlas.
+Facturas de oct y nov a Cade: el 17-dic seguían PENDIENTE en el ERP aunque están cobradas; Rubén no contestó si marcarlas.
 1. HECHO 15-dic: robot de nóminas de Gestorum publicado (master e2b6457, Vercel READY) y probado desde GitHub a las 11:51: oct y nov de Saad y Joel en «Mi carpeta». Rubén 15-dic: NO cambia la clave de Gestorum (decisión; no volver a pedirlo). Pregunta abierta: DNI de Saad y Joel en su ficha (hoy casa por nombre cotejado con el PDF). Cartero de Juan: parado desde el 5-dic porque el servidor rechaza la clave del buzón (AUTHENTICATIONFAILED; se cambió hacia el 4-5 dic). Falta la clave nueva del buzón en robot_credenciales imap/juan. Función correo-imap v4 ya dice el motivo real.
 2. Portal repartidor (publicado 15-dic): sin incentivos ni kg y los avisos de furgoneta van a David (Rubén 15-dic). Entrada con nombre + PIN para Joel, Saad y Juan: PIN puestos y dados por WhatsApp (no se escriben aquí); entrada de Saad probada; aparato de prueba borrado. Falta el Gmail de cada uno. Pregunta abierta: DNI de Saad y Joel en su ficha.
 3. Facturación nov cerrada: David 36 · Juan 21-25 (24 y 25 = 750 € extra 2-6 nov, fecha 30-nov) · Prior 19-20 cobradas. WhatsApp de 3 totales enviado (Juan 12.782,62 · David 4.356 · total 17.138,62). Ley: factura de un mes = último día del mes. Cade paga por confirming; anticipo: Rubén pregunta a David/Juan si es automático.
