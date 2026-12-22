@@ -9,3 +9,8 @@
 1. El chat SALIENTE deja el enlace del chat nuevo en dos sitios: arriba de la libreta («Relevo → <NOMBRE_N>: https://claude.ai/code/session_…») y en su último mensaje a Rubén.
 2. Sin el enlace puesto, el relevo no se da por cerrado ni se archiva.
 3. El chat NUEVO comprueba al arrancar que el viejo lo dejó; si falta, lo pone él antes de mandar «leído».
+
+## Artefactos (Rubén 22-dic 22:18, chat de Z: «No se crea de cero, se actualiza […] igual en todos y cada uno de los chats»)
+1. Un artefacto se cambia siempre en su misma dirección; uno nuevo, solo con el sí de Rubén. Leer la versión viva antes de publicar.
+2. Arriba, fila de botones (34 px, esquinas 8 px, letra 13 px, colores de la página): el actual en negrita, los demás vigentes con enlace `_top`, y «Más (n)» con antiguos y dudosos.
+3. Vigente: Pendientes David. En «Más», por confirmar con Rubén: Mejoras ERP David, Auditoría ERP David, Cetelem y gastos fijos CaixaBank, Movimientos por categorizar.
