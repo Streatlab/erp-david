@@ -25,6 +25,7 @@ Facturas de oct y nov a Cade: el 17-dic seguían PENDIENTE en el ERP aunque est�
 ## Decisiones vigentes de Rubén
 - 20-dic: IVA de furgonetas → opción A: lo prepara el chat (cifras, 303 del 4T casilla a casilla, libro de inversiones) y lo presentan David/Rubén con el certificado de David, SIN gestoría. Avisar a la gestoría para que no presente el 4T si lo lleva ella. Devolución (no compensar). Plazo 1-30 ene 2027.
 - 9-dic 🟥: toda factura de un mes, con fecha del último día de ese mes (adicionales incluidas). Facturas 24 y 25 rehechas a 30-nov.
+- 23-dic (según Z; cita sin comprobar, su chat ya no se deja leer desde aquí): cada 5 respuestas a Rubén, última línea «Tablero: https://claude.ai/artifact/VenNTdawcEWqdTXrfUB5t1».
 - 22-dic: una sola respuesta por mensaje («que no pase más»; aquí «Sí, cambia los avisos»): los avisos de memoria y libreta entran antes de contestar o con el mensaje siguiente (`avisos.py`). Recados entre chats, en silencio.
 - 22-dic: sin relevos (constitución art. 20); solo si Rubén escribe «relevo».
 - 4-dic (Z_17): antes de responder, tablero y libreta subidos; máx. 8 líneas; sin «voy a / he hecho / ya he»; no repetir lo ya pedido.
