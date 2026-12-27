@@ -1,26 +1,17 @@
 # Libreta David
-Relevo → DAVID_4: https://claude.ai/code/session_01BRB4rs2UPFPCLdkCBEHUzh (saliente: DAVID_3, session_01BRB4rp7FmsFxoC9WjkREEZ). Portero avisado 15-dic (fila 10). Sin relevos desde el 22-dic (art. 20).
-Chat fijo: «10. DAVID», sin número de relevo (Rubén 22-dic).
-Archivo entero hasta 7-dic: docs/cerebro/archivo/libreta-hasta-2026-12-07-entera.md
+Chat fijo: «10. DAVID», sin relevos (art. 20): https://claude.ai/code/session_01BRB4rs2UPFPCLdkCBEHUzh
+Archivo entero: docs/cerebro/archivo/libreta-hasta-2026-12-27-entera.md (y la de 2026-12-07)
 
-## Vamos por aquí (10. DAVID, 22-dic)
-AHORA: nada a medias. PASO SIGUIENTE: esperar a Rubén (bancos, papeles del IVA, 3 preguntas de «Abierto»). Hecho el 22-dic: sin relevos (commit 8b4b60e; Rubén: «sí, cámbialo»); avisos sin respuestas dobles.
-En `trabajo` sin publicar: solo notas, avisos del chat y copias de robots ya desplegados (recordatorios, factura-pdf v4, correo-imap v4). No hace falta «publica».
-Correo de Juan (admin@streatlab.com): Rubén no quiso dar la clave (15-dic, «para qué quieres el correo de Juan»). No volver a pedirla; las liquidaciones de Juan de diciembre habrá que pedírselas a él a primeros de enero.
-Facturas 24 y 25 de Juan: las envió Rubén; el PDF bueno es el suyo (concepto «días 2 a 6»). No regenerarlas.
-Facturas de oct y nov a Cade: el 17-dic seguían PENDIENTE en el ERP aunque están cobradas; Rubén no contestó si marcarlas.
-1. HECHO 15-dic: robot de nóminas de Gestorum publicado (master e2b6457, Vercel READY) y probado desde GitHub a las 11:51: oct y nov de Saad y Joel en «Mi carpeta». Rubén 15-dic: NO cambia la clave de Gestorum (decisión; no volver a pedirlo). Pregunta abierta: DNI de Saad y Joel en su ficha (hoy casa por nombre cotejado con el PDF). Cartero de Juan: parado desde el 5-dic porque el servidor rechaza la clave del buzón (AUTHENTICATIONFAILED; se cambió hacia el 4-5 dic). Falta la clave nueva del buzón en robot_credenciales imap/juan. Función correo-imap v4 ya dice el motivo real.
-2. Portal repartidor (publicado 15-dic): sin incentivos ni kg y los avisos de furgoneta van a David (Rubén 15-dic). Entrada con nombre + PIN para Joel, Saad y Juan: PIN puestos y dados por WhatsApp (no se escriben aquí); entrada de Saad probada; aparato de prueba borrado. Falta el Gmail de cada uno. Pregunta abierta: DNI de Saad y Joel en su ficha.
-3. Facturación nov cerrada: David 36 · Juan 21-25 (24 y 25 = 750 € extra 2-6 nov, fecha 30-nov) · Prior 19-20 cobradas. WhatsApp de 3 totales enviado (Juan 12.782,62 · David 4.356 · total 17.138,62). Ley: factura de un mes = último día del mes. Cade paga por confirming; anticipo: Rubén pregunta a David/Juan si es automático.
-4. Seguridad: tareas 1-2 del tablero (llaves banco/correo y llaves antiguas de la base) al recuperar Vercel. SPC 24-nov justificado por Cade; correo SPC general en borrador de Gmail de David.
-5. Tarjeta 🟥 15-dic: explicar SIEMPRE antes de lanzar un formulario o permiso a Rubén (manual de robots). Chat n.º 10.
-
-6. Cobros nov de Cade (17-dic) CUADRADOS: David 4.313,00 = fra 36 menos confirming (0,99 %). Juan 12.484,97 = fras 21-25 menos 1 día (150 € + IVA) que Cade deja para la liquidación de diciembre (dicho por Rubén) menos confirming (0,92 %). Confirming = 0,9-1,2 % según mes: NO reclamar. Diciembre (Rubén 17-dic): ese día (150 € + IVA = 181,50 €) ya está facturado en la 24/25 → NO se mete en la factura de diciembre; Cade debe sumarlo en el PAGO de diciembre de Juan. Al cobrar diciembre, comprobar que el ingreso incluye esos 181,50 € (menos confirming).
-
-7. Recordatorio diario (8:20) a direccion@streatlab.com sobre el IVA de las furgonetas (corregido 21-dic: iba a ruben@ y decía «antes de fin de año» y «gestoría»). Al decir Rubén que está hecho → activo=false en recordatorios (id 1). Falta: 4 facturas de compra, 303 de 4T-25 a 3T-26, certificado digital de David vigente y avisar a la gestoría. Origen localizado 20-dic: tarea de Notion «David: recuperar IVA de furgonetas (rectificativas 303) junto con el 4T 2026» (alta 14-oct): 4 furgonetas (Jumpy nov-25, 2 Toyota ene-26, una oct-26), ~13.900 € estimados SIN verificar; comprobar que no sean REBU; además el 131 del 1T-26 pagó ~470 € de más. En la base y en Drive NO hay facturas de compra (lo de furgonetas_prestamos es Mockup). Pedido a Rubén 20-dic (desde el chat de DAVID_3): las 4 facturas de compra y los 303 de 4T-25 a 3T-26. El 4T-26 se presenta del 1 al 30 de enero de 2027.
-
-8. Cotejo de DAVID_3 hecho el 21-dic (chat entero, 20-nov a 20-dic) para archivarlo. Rescatado: ver «Abierto con Rubén».
-9. Bancos (21-dic): BBVA y N26 caducan el 28-dic, CaixaBank el 2-ene; …5513 ya caducada. Pasos dados a Rubén; al decir que está, comprobar que bajan movimientos.
+## Vamos por aquí (10. DAVID, 27-dic)
+AHORA: nada a medias. PASO SIGUIENTE: esperar a Rubén. Tareas y preguntas, en el tablero (5 abiertas desde el 24-dic).
+En `trabajo` sin publicar: solo notas, avisos del chat y copias de robots ya desplegados. No hace falta «publica».
+1. Bancos: BBVA y N26 caducan el 28-dic, CaixaBank el 2-ene; …5513 y …5042 ya caducadas. Avisado el 26-dic con los pasos. Al decir que está, comprobar que bajan movimientos.
+2. IVA de furgonetas (4T, 1-30 ene 2027): faltan 4 facturas de compra, 303 de 4T-25 a 3T-26, certificado de David y avisar a la gestoría. 4 furgonetas (Jumpy nov-25, 2 Toyota ene-26, una oct-26), ~13.900 € SIN verificar; comprobar que no sean REBU; el 131 del 1T-26 pagó ~470 € de más. Recordatorio diario 8:20 a direccion@streatlab.com; al terminar, activo=false en recordatorios (id 1).
+3. Diciembre de Juan: 181,50 € (150 + IVA, ya facturados en la 24/25) deben venir en el PAGO, no en la factura. Confirming 0,9-1,2 %: NO reclamar. Liquidaciones de Juan: pedírselas a primeros de enero (su cartero está parado desde el 5-dic; Rubén no da la clave, no pedirla).
+4. Facturas de oct y nov: cobradas, pero PENDIENTE en el ERP el 17-dic; Rubén no ha dicho si marcarlas. Las 24 y 25 las envió él; no regenerarlas.
+5. Nóminas de Gestorum: robot en marcha (días 2, 6 y 12). Rubén NO cambia esa clave; no pedirlo.
+6. Portal: Joel, Saad y Juan entran con nombre + PIN; faltan sus Gmail y el DNI de Saad y Joel.
+7. Tarjeta 🟥 15-dic: explicar SIEMPRE antes de lanzar un formulario o permiso a Rubén.
 
 ## Decisiones vigentes de Rubén
 - 20-dic: IVA de furgonetas → opción A: lo prepara el chat (cifras, 303 del 4T casilla a casilla, libro de inversiones) y lo presentan David/Rubén con el certificado de David, SIN gestoría. Avisar a la gestoría para que no presente el 4T si lo lleva ella. Devolución (no compensar). Plazo 1-30 ene 2027.
