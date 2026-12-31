@@ -6,7 +6,7 @@ Copia en el repositorio de lo que está desplegado en Supabase (proyecto rribmlu
 |---|---|---|
 | acceso | Entrada rápida al ERP (PIN por dispositivo y huella) | Al entrar |
 | banco-auth | Conectar y renovar bancos (Enable Banking) | Manual, desde Bancos y Cuentas |
-| banco-sync | Descarga movimientos, aplica reglas y los pasa a Conciliación | Cada noche (cron banco-sync-diario). Avisos de caducidad: a Rubén al momento; a David, a las 9:00 (cron avisos-banco-9h) |
+| banco-sync | Descarga movimientos, aplica reglas y los pasa a Conciliación | Cada noche (cron banco-sync-diario). Avisos de caducidad: a Rubén al momento; David, desactivado desde el 31-dic-2026 (si vuelve, a las 9:00 con el cron avisos-banco-9h) |
 | banco-saldos | Guarda el saldo real de cada cuenta | Cada noche (cron banco-saldos-diario) |
 | correo-auth | Permiso de Google para los buzones de David y Juan | Manual |
 | correo-cartero | Lee el buzón de David (Gmail) y guarda lo de Cade | Cada noche (cron correo-cartero-diario) |
