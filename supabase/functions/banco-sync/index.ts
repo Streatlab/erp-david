@@ -6,6 +6,8 @@
 //     cuentas Personales sin regla van a "Pendiente revisar (personal)" y se guarda la cuenta de origen.
 // v5 (05-oct-2026): cada regla puede fijar subcategoria y comercio (Running Familia), y las reglas de INGRESO
 //     solo se aplican a importes positivos.
+// v6 (31-dic-2026, Rubén): cada destino puede tener hora minima para los avisos del banco (avisos_whatsapp.banco_desde,
+//     hora de Madrid). David: 9:00. Antes de esa hora el aviso queda en avisos_en_espera y sale con el cron avisos-banco-9h.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const API = 'https://api.enablebanking.com';
@@ -36,22 +38,39 @@ async function token(): Promise<string> {
   return `${cab}.${carga}.${b64url(firma)}`;
 }
 
-async function avisarWhatsapp(texto: string): Promise<string> {
+// Momento a partir del cual se puede avisar hoy a un destino, o null si ya se puede.
+function esperarHasta(desde: string | null): string | null {
+  if (!desde) return null;
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).map((x) => [x.type, x.value]));
+  const [h, m] = desde.split(':').map(Number);
+  const faltan = h * 60 + m - (Number(p.hour) * 60 + Number(p.minute));
+  if (faltan <= 0) return null;
+  return new Date(Math.floor(Date.now() / 60000) * 60000 + faltan * 60000).toISOString();
+}
+
+async function avisarWhatsapp(texto: string, banco = 'prueba'): Promise<string> {
   const { data: cred } = await sb.from('robot_credenciales').select('usuario, password, url_base')
     .eq('plataforma', 'green_api').eq('activo', true).limit(1).maybeSingle();
   if (!cred?.usuario || !cred?.password) return 'sin_whatsapp_configurado';
   const base = (cred.url_base || 'https://api.green-api.com').replace(/\/$/, '');
-  const { data: destinos } = await sb.from('avisos_whatsapp').select('destino').eq('activo', true);
+  const { data: destinos } = await sb.from('avisos_whatsapp').select('destino, banco_desde').eq('activo', true);
   if (!destinos?.length) return 'sin_destinos';
-  let ok = 0;
+  let ok = 0, espera = 0;
   for (const d of destinos) {
+    const hasta = esperarHasta(d.banco_desde);
+    if (hasta) {
+      const { error } = await sb.from('avisos_en_espera').insert([{ destino: d.destino, banco, mensaje: texto, enviar_desde: hasta }]);
+      if (error) await log('error', `aviso en espera: ${error.message}`.slice(0, 300)); else espera++;
+      continue;
+    }
     const chatId = `${String(d.destino).replace(/\D/g, '')}@c.us`;
     const r = await fetch(`${base}/waInstance${cred.usuario}/sendMessage/${cred.password}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId, message: texto }),
     }).catch(() => null);
     if (r?.ok) ok++;
   }
-  return `enviado ${ok}/${destinos.length}`;
+  return `enviado ${ok}/${destinos.length}${espera ? `, ${espera} en espera a su hora` : ''}`;
 }
 
 async function vigilarBanco(banco: string, valida_hasta: string | null) {
@@ -69,7 +88,7 @@ async function vigilarBanco(banco: string, valida_hasta: string | null) {
   const msg = estado === 'caducada'
     ? `⚠️ ERP David · Conexión de ${banco} CADUCADA (${f})\nYa no entran sus movimientos. Renuévala aquí con tus claves del banco:\n${enlace}`
     : `⚠️ ERP David · Conexión de ${banco} caduca en ${quedan} día(s) (${f})\nRenuévala antes con tus claves del banco:\n${enlace}`;
-  const res = await avisarWhatsapp(msg);
+  const res = await avisarWhatsapp(msg, banco);
   await log('alerta', `${banco}: ${estado} (${f}) whatsapp ${res}`, fuente);
 }
 
