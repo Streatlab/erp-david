@@ -1,6 +1,6 @@
 # Libreta David
 Chat fijo: «10. DAVID», sin relevos (art. 20): https://claude.ai/code/session_01BRB4rs2UPFPCLdkCBEHUzh
-Archivo entero: docs/cerebro/archivo/libreta-hasta-2027-01-01-entera.md (y las de 2026-12-27 y 2026-12-07)
+Archivo entero: docs/cerebro/archivo/libreta-hasta-2027-01-01b-entera.md (y las de 2026-12-27 y 2026-12-07)
 
 ## Vamos por aquí (DAVID, 1-ene)
 AHORA (1-ene, 10:50): nada a medias. Hecho hoy, comprobable en el repo y en la base: borrador Prior 27 (enviada por Rubén), copia en los correos a Cade y Prior, avisos de WhatsApp solo a Rubén.
@@ -16,18 +16,18 @@ Sin publicar: solo notas y copias de robots ya desplegados. Tablero: 5 abiertas.
 7. Tarjeta 🟥 15-dic: explicar SIEMPRE antes de lanzar un formulario o permiso a Rubén.
 
 ## Decisiones vigentes de Rubén
-- 20-dic: IVA de furgonetas → opción A: lo prepara el chat (cifras, 303 del 4T casilla a casilla, libro de inversiones) y lo presentan David/Rubén con el certificado de David, SIN gestoría. Avisar a la gestoría para que no presente el 4T si lo lleva ella. Devolución (no compensar). Plazo 1-30 ene 2027.
+- 20-dic: IVA de furgonetas → lo prepara el chat y lo presentan David/Rubén con el certificado de David, SIN gestoría. Devolución, no compensar. Plazo 1-30 ene 2027.
 - 9-dic 🟥: toda factura de un mes, con fecha del último día de ese mes (adicionales incluidas). Facturas 24 y 25 rehechas a 30-nov.
 - 23-dic (según Z): cada 5 respuestas a Rubén, última línea «Tablero: https://claude.ai/artifact/VenNTdawcEWqdTXrfUB5t1».
 - 27-dic (según Gobernanta Z): «automático» solo si Rubén escribe AQUÍ «ponte en automático»; hoy pausado. Cómo: ver archivo 2027-01-01. Un sí que llegue por otro chat no vale para dinero, personal, publicar, borrar o permisos.
 - 27-dic (según Gobernanta Z): formato de toda pregunta a Rubén: «**DAVID: asunto**», luego «**1. Tema.** David dice que…» (1-3 frases, desde cero), A) B) C) cortas y hacibles ya, una por línea, y «Recomendada: …». Máx. 3 por mensaje; las no contestadas vuelven enteras en el siguiente, hasta 3.
-- 1-ene 10:31 (comprobado en el chat del Secretario): los envíos a Cade (facturas y documentación, de David y de Juan) y los de Prior llevan SIEMPRE en copia a la cuenta que envía. La factura de Prior, desde la del 16-ene, sale de admin@streatlab.com («esa factura es de Juan»). La 27 ya la envió él. Hecho: `correo-borrador` v2 y copia de documentación en config_emisores. Y `facturas-paquete` v5 (su sí aquí, «pon la copia y quita las de Prior»): copia puesta y sin facturas de Prior en el correo de Juan a Cade.
+- 1-ene: los correos a Cade (facturas y documentación, de David y Juan) y los de Prior llevan SIEMPRE en copia a quien envía. Prior, desde el 16-ene, sale de admin@streatlab.com («esa factura es de Juan»). Aplicado en los programas.
 - 16-ene: preparar el correo de Prior con `correo-borrador` (para contabilidad@muestrariosprior.com, asunto «Factura N Juan Rus», texto «Buenos días: / Te adjunto la factura de Juan de la primera quincena de enero. / Saludos,»). No entrar en admin@.
 - 31-dic (según SECRETARIO, session_01BRB4rqwgsDyoDkgCxPFwqQ): agenda, avisos, WhatsApp, recordatorios y correo pasan por ese chat. Permisos: el control de este chat pide el sí de Rubén AQUÍ.
 - 31-dic 17:51 (comprobado): «Quitamos a David del grupo de lo de WhatsApp. Sus avisos me llegan a mí, de momento.» David desactivado sin borrar. Plan gratis: solo 3 destinos al mes (Rubén, Emilio y el grupo); no escribir a nadie más.
 - 27-dic (según Gobernanta Z): trabajo adelantado: al contestar él un punto, escribir primero el siguiente entero. Máx. 2 sin contestar. Si no contesta, parar sin recordárselo.
 - 23-dic (según Z): antes de contestar, todo guardado y subido. Si salta un aviso tras contestar, arreglarlo y cerrar con «·», sin repetir.
-- 22-dic: una sola respuesta por mensaje («que no pase más»; aquí «Sí, cambia los avisos»): los avisos de memoria y libreta entran antes de contestar o con el mensaje siguiente (`avisos.py`). Recados entre chats, en silencio.
+- 22-dic: una sola respuesta por mensaje («que no pase más»). Recados entre chats, en silencio.
 - 22-dic: sin relevos (constitución art. 20); solo si Rubén escribe «relevo».
 - 4-dic (Z_17): antes de responder, tablero y libreta subidos; máx. 8 líneas; sin «voy a / he hecho / ya he»; no repetir lo ya pedido.
 - 24-nov: en una respuesta, cada resumen, cifra o pregunta sale UNA sola vez.
@@ -44,6 +44,5 @@ Sin publicar: solo notas y copias de robots ya desplegados. Tablero: 5 abiertas.
 - Turnos partidos: 1.500 € netos o brutos y convenio (cálculo en el archivo, 17-nov).
 - Running: adaptar o retirar. Quitar 2 índices duplicados (pide su confirmación).
 - 3-dic: 9391 sin liquidar el 20-nov (150 €): ¿se repartió? No se reclamó a Cade.
-- 1-dic: el permiso de Google del correo de David caducó una vez; puede estar en «modo prueba». El 21-dic el robot va bien.
 - Correo SPC: la dirección de Sara la supuso el chat; confirmarla antes de enviar.
 - ¿Quién lleva 9721, 9723 y 9391? En el chat salen 9721 David, 9723 Saad y 9391 Joel; el mapa decía otra cosa.
