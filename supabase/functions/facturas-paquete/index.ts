@@ -7,6 +7,8 @@
 //    con doble clic en Outlook como mensaje sin enviar, listo para revisar y enviar.
 // Nunca envía nada.
 // v4 (5-dic-2026): rechaza llamadas que no vengan de un administrador del ERP con sesión iniciada.
+// v5 (1-ene-2027, Rubén: «Sí, pon la copia y quita las de Prior»): el correo a Cade lleva siempre en copia a la cuenta
+//     que lo envía y solo adjunta las facturas de Cade (en el de Juan se colaban las de Prior).
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import JSZip from 'npm:jszip@3.10.1';
 
@@ -125,7 +127,7 @@ const enc = (t: string) => `=?UTF-8?B?${btoa(unescape(encodeURIComponent(t)))}?=
 
 function mime(from: string, to: string, subject: string, cuerpo: string, adj: { nombre: string; bytes: Uint8Array; tipo: string }[], sinEnviar: boolean) {
   const bnd = 'b' + crypto.randomUUID();
-  return [`From: ${from}`, `To: ${to}`, `Subject: ${enc(subject)}`, ...(sinEnviar ? ['X-Unsent: 1'] : []), 'MIME-Version: 1.0',
+  return [`From: ${from}`, `To: ${to}`, `Cc: ${from}`, `Subject: ${enc(subject)}`, ...(sinEnviar ? ['X-Unsent: 1'] : []), 'MIME-Version: 1.0',
     `Content-Type: multipart/mixed; boundary="${bnd}"`, '', `--${bnd}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', btoa(unescape(encodeURIComponent(cuerpo))).replace(/.{76}/g, '$&\r\n'),
     ...adj.flatMap(a => [`--${bnd}`, `Content-Type: ${a.tipo}; name="${enc(a.nombre)}"`, 'Content-Transfer-Encoding: base64',
       `Content-Disposition: attachment; filename="${enc(a.nombre)}"`, '', b64(a.bytes).replace(/.{76}/g, '$&\r\n')]),
@@ -165,7 +167,8 @@ Deno.serve(async (req) => {
       const lista = cade.map((f: any) => `- Factura nº ${f.numero_factura} · repartidor ${f.transportista} · base ${Number(f.base_imponible).toLocaleString('es-ES', { minimumFractionDigits: 2 })} €`).join('\n');
       const nombre = (em.nombre as string).split(' ').map((w: string) => w[0] + w.slice(1).toLowerCase()).join(' ');
       const cuerpo = `Buenos días,\n\nAdjunto las facturas de ${mesTxt}:\n\n${lista}\n\nUn saludo,\n${nombre}`;
-      const adj = ficheros.filter(x => x.tipo === 'application/pdf');
+      const deCade = new Set(cade.map((f: any) => `FACTURA_${f.serie ?? ''}${f.numero_factura}.pdf`));
+      const adj = ficheros.filter(x => deCade.has(x.nombre));
       const para = em.email_cade_facturas ?? 'proveedor@cade-distribucion.com';
       const asunto = `Facturas ${mesTxt} — ${em.nombre}`;
 
