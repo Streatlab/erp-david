@@ -19,7 +19,7 @@ Copia en el repositorio de lo que está desplegado en Supabase (proyecto rribmlu
 | nominas-subir | Guarda cada nómina de Gestorum (PDF) en el cubo privado «nominas» y la apunta en «Mi carpeta» del repartidor (por DNI; si no, por nombre cotejado con el PDF). Solo entra el robot de GitHub (sello OIDC de nominas-gestorum.yml en master); el token manual está desactivado | Robot mensual en GitHub Actions: días 2, 6 y 12, 7:23 |
 | factura-prior | Factura de Juan a Muestrarios Prior (4×600 € + IVA): la registra, hace el PDF, crea tarea en Hoy y avisa por WhatsApp (PDF a Rubén, texto a David) | Días 1 y 16 a las 8:30/9:30 (cron factura-prior-quincenal) |
 | aviso-vehiculos | WhatsApp (temas todo/flota) y correo a Rubén con ITV, seguros, recibos y revisiones de cada furgoneta que entran en plazo; una vez por tramo (preaviso, 15, 7, 1, 0 días; semanal si vencido) | Cada mañana 8:05 (cron aviso-vehiculos-diario) |
-| correo-borrador | Deja en el Gmail de David un borrador con el PDF de una factura (nunca envía); también mira los correos con Prior para copiar dirección y texto | A mano, cuando Rubén lo pide |
+| correo-borrador | Factura de David: borrador en su Gmail. De Juan: correo .eml sin enviar desde admin@. Siempre con copia a quien envía (nunca envía); también mira los correos con Prior para copiar dirección y texto | A mano, cuando Rubén lo pide |
 | archivo-b64 | RETIRADO 5-dic-2026 (seguridad): responde 410 | — |
 | aviso-documentacion | Correo diario a Rubén si falta documentación (días 1-10) | Cada mañana (cron aviso-documentacion-diario) |
 
