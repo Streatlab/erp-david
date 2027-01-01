@@ -1,6 +1,6 @@
 # Libreta David
 Chat fijo: «10. DAVID», sin relevos (art. 20): https://claude.ai/code/session_01BRB4rs2UPFPCLdkCBEHUzh
-Archivo entero: docs/cerebro/archivo/libreta-hasta-2027-01-01b-entera.md (y las de 2026-12-27 y 2026-12-07)
+Archivo entero: docs/cerebro/archivo/libreta-hasta-2027-01-02-entera.md (y las de 2026-12-27 y 2026-12-07)
 
 ## Vamos por aquí (DAVID, 1-ene)
 AHORA (2-ene, madrugada): auditoría pedida por Rubén («Audítate… propón 100 mejoras y hazlas»).
@@ -12,10 +12,10 @@ Sin publicar: solo notas y copias de robots ya desplegados. Título del chat: «
 1. Bancos: BBVA y N26 caducados el 28-dic; …5513 y …5042 sin movimientos; CaixaBank caduca el 2-ene. Rubén avisado. Al decir que está, comprobar que entran.
 2. IVA de furgonetas (4T, 1-30 ene 2027): faltan 4 facturas de compra, 303 de 4T-25 a 3T-26, certificado de David y avisar a la gestoría. 4 furgonetas (Jumpy nov-25, 2 Toyota ene-26, una oct-26), ~13.900 € SIN verificar; comprobar que no sean REBU; el 131 del 1T-26 pagó ~470 € de más. Correo diario APAGADO el 28-dic por orden de Rubén (comprobada en el chat del Secretario): avisa el Secretario (Trello 11-ene, correos 9 y 13-ene). Vigencia del certificado de David: no consta en Drive ni en la base.
 3. Diciembre de Juan: 181,50 € (150 + IVA, ya facturados en la 24/25) deben venir en el PAGO, no en la factura. Confirming 0,9-1,2 %: NO reclamar. Liquidaciones de Juan: pedírselas a primeros de enero (su cartero está parado desde el 5-dic; Rubén no da la clave, no pedirla).
-4. Facturas de oct y nov: cobradas, pero PENDIENTE en el ERP el 17-dic; Rubén no ha dicho si marcarlas. Las 24 y 25 las envió él; no regenerarlas.
+4. Facturas 24 y 25 de Juan: las envió Rubén; no regenerarlas.
 5. Nóminas de Gestorum: robot en marcha (días 2, 6 y 12). Rubén NO cambia esa clave; no pedirlo.
 6. Portal: Joel, Saad y Juan entran con nombre + PIN; faltan sus Gmail y el DNI de Saad y Joel.
-8. Tope de módulos (Rubén preguntó el 29-dic): 125.000 € de base al año por autónomo facturando a empresas (prorrogado a 2027). Saad y Joel están de alta con Juan desde el 2-sep-2026 (ITA). 2026: David 118.684,60 € sin diciembre; Juan 69.978,35 €. 2027 con el reparto de hoy: Juan ~186.000 € (se pasa en septiembre), David ~43.600 €. Propuesto: David factura su código (9721) y Prior (~102.700 €); Juan el suyo, Joel y Saad (~127.000 €, vigilar en otoño). Idea de Rubén (29-dic): un empleado cada uno desde enero. Sale con David + Joel (9721 y 9391) y Juan + Saad (972 y 9723) y Prior medio año cada uno: ~117.500 € y ~112.200 €. Prior entero en uno solo NO cabe. Espera decisión de Rubén, gestoría y Cade. El ERP tiene el tope en 150.000 €: mal, falta su sí para poner 125.000.
+8. Tope de módulos: 125.000 € de base al año por autónomo (ya corregido en el ERP). Reparto 2027 propuesto y aceptado en idea por Rubén (29-dic): David + Joel (9721 y 9391), Juan + Saad (972 y 9723), Prior medio año cada uno (~117.500 y ~112.200 €). Mensaje para Sara entregado; falta respuesta de Cade, gestoría y alta de Joel con David. No cambiar emisores hasta que lo diga.
 7. Tarjeta 🟥 15-dic: explicar SIEMPRE antes de lanzar un formulario o permiso a Rubén.
 
 ## Decisiones vigentes de Rubén
@@ -43,10 +43,7 @@ Sin publicar: solo notas y copias de robots ya desplegados. Título del chat: «
 - 11-nov: publica solo el Publicador común, cuando Rubén dice «publica».
 - Ciclo de pago de Cade: sin confirmar. No asumir.
 
-## Abierto con Rubén (no repetir la pregunta)
-- Pólizas y préstamos reales de las 4 furgonetas; ITV/seguros reales y plan de revisiones.
-- Turnos partidos: 1.500 € netos o brutos y convenio (cálculo en el archivo, 17-nov).
-- Running: adaptar o retirar. Quitar 2 índices duplicados (pide su confirmación).
+## Abierto con Rubén (no repetir la pregunta; el resto, en la tarea «Decisiones de Rubén» del tablero)
 - 3-dic: 9391 sin liquidar el 20-nov (150 €): ¿se repartió? No se reclamó a Cade.
 - Correo SPC: la dirección de Sara la supuso el chat; confirmarla antes de enviar.
 - ¿Quién lleva 9721, 9723 y 9391? En el chat salen 9721 David, 9723 Saad y 9391 Joel; el mapa decía otra cosa.
