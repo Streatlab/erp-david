@@ -1,16 +1,13 @@
 # Libreta David
 Chat fijo: «10. DAVID», sin relevos (art. 20): https://claude.ai/code/session_01BRB4rs2UPFPCLdkCBEHUzh
-Archivo entero: docs/cerebro/archivo/libreta-hasta-2027-01-02c-entera.md (y las de 2026-12-27 y 2026-12-07)
+Archivo entero: docs/cerebro/archivo/libreta-hasta-2027-01-02d-entera.md (y las de 2026-12-27 y 2026-12-07)
 
 ## Vamos por aquí (DAVID, 1-ene)
-AUDITORÍA (2-ene): lista de 100 mejoras en el artefacto «Auditoría ERP David» (página mejoras-100): 66 hechas, 8 preparadas, 26 pendientes.
-HECHO el 2-ene de madrugada (orden de Rubén: «Trabaja toda la noche… con 8 agentes»): 22 ayudantes prepararon los arreglos; revisados, compilados (60 pruebas bien) y subidos a `trabajo`. Puestos en marcha y probados 14 robots: recordatorios, saldos, aviso de documentación, aviso de furgonetas, descarga del banco, cartero de David, cartero de Juan, lector de liquidaciones (probado con 3 liquidaciones de noviembre: mismos totales), paquete de facturas, PDF de facturas, factura de Prior, nóminas, subida de documentación y acceso por PIN. Para volver atrás un robot: su versión anterior está en el repo, commit 51f46b9 (los 4 de banco y correo llevan su llave escrita en lo desplegado; no copiarla a notas).
-BASE APLICADA el 2-ene con su sí («A») y probada: cobros con confirming y agrupados (prueba que se deshace: bien), aviso si Cade no paga el día 20 y de liquidación que falta el día 10, tope por año, registro y contador de WhatsApp, 108 conexiones de banco a medias marcadas como abandonadas, tabla de tickets creada. Migración en supabase/migrations/20270102_b_base.sql.
-TOPE 2026 (vista v_tope_facturacion_anual, 2-ene): David 118.684,60 € (94,9 %), Juan 72.378,35 € (57,9 %), SIN las facturas de diciembre. Avisado a Rubén.
-DESPUÉS DE RENOVAR BANCOS, en este orden: robots banco-auth y correo-auth (sin verificación de JWT) → «publica». OJO: la web de `trabajo` ya usa el botón nuevo de conectar banco y correo; si se publica antes de poner esos dos robots, el botón no funciona.
-SIN PROBAR DE VERDAD (primer uso real, mirar el resultado): Excel de relación anual del paquete de diciembre; nóminas del día 2/6/12; correo de Prior del 16-ene (sale sin firma «David Sanz»: la quité, no estaba en su texto).
-DUDAS DE LOS AYUDANTES para Rubén, en el tablero (tarea «Decisiones de Rubén»).
-Sin publicar: pantallas nuevas (botones de conectar con permiso de 10 min, aviso del tope al 80 %). Título del chat: «11. DAVID».
+AUDITORÍA (2-ene): 100 mejoras en el artefacto «Auditoría ERP David» (mejoras-100): 66 hechas, 8 preparadas, 26 pendientes. Esa noche: 14 robots renovados y probados, base aplicada con su sí («A»); detalle en el archivo. Vuelta atrás de un robot: commit 51f46b9 (los 4 de banco y correo llevan su llave escrita en lo desplegado; no copiarla).
+DESPUÉS DE RENOVAR BANCOS (Rubén dice «hecho»): poner robots banco-auth y correo-auth (sin verificación de JWT) → comprobar que entran movimientos → «publica». OJO: la web de `trabajo` ya usa el botón nuevo de conectar; si se publica antes, no funciona.
+SIN PROBAR DE VERDAD (mirar el primer uso): Excel de relación anual del paquete de diciembre; nóminas del 2/6/12; correo de Prior del 16-ene (sin firma «David Sanz»); correo de documentación a Cade.
+TOPE 2026 (vista v_tope_facturacion_anual, 2-ene, sin diciembre): David 118.684,60 € (94,9 %), Juan 72.378,35 €. Avisado.
+Sin publicar: botones de conectar con permiso de 10 min, aviso del tope al 80 %. Título del chat: «11. DAVID».
 1. Bancos: BBVA y N26 caducados el 28-dic; …5513 y …5042 sin movimientos; CaixaBank caduca el 2-ene. Rubén avisado. Al decir que está, comprobar que entran.
 2. IVA de furgonetas (4T, 1-30 ene 2027): faltan 4 facturas de compra, los 303 de 4T-25 a 3T-26, certificado de David y avisar a la gestoría. ~13.900 € SIN verificar; comprobar REBU. Los avisos los lleva el Secretario (11-ene).
 3. Diciembre de Juan: 181,50 € (150 + IVA, ya facturados en la 24/25) deben venir en el PAGO, no en la factura. Confirming 0,9-1,2 %: NO reclamar. Liquidaciones de Juan: pedírselas a primeros de enero (su cartero está parado desde el 5-dic; Rubén no da la clave, no pedirla).
