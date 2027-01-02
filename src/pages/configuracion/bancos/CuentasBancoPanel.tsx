@@ -1,4 +1,6 @@
+// v2 (2-ene-2027, auditoría): «Conectar banco» pide un permiso de 10 minutos; se quita la dirección con llave fija.
 import { useEffect, useState } from 'react'
+import { abrirConTicket } from '@/lib/abrirConTicket'
 import { supabase } from '@/lib/supabase'
 import { fmtDate } from '@/lib/format'
 import { TablaWrap, thNeo, tdNeo, tdEstado, BadgeNeo, BotonNeo, KpiNeo } from '@/components/neo/NeoUI'
@@ -20,8 +22,6 @@ interface Cuenta {
   activa: boolean
 }
 
-const URL_CONECTAR = `${import.meta.env.VITE_SUPABASE_URL ?? ''}/functions/v1/banco-auth?llave=david-banco-2026&accion=menu`
-
 function enmascarar(c: Cuenta): string {
   const iban = (c.iban ?? '').replace(/\s+/g, '')
   if (iban.length >= 8) return `${iban.slice(0, 4)} •••• •••• ${iban.slice(-4)}`
@@ -40,6 +40,15 @@ export default function CuentasBancoPanel() {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [guardando, setGuardando] = useState<string | null>(null)
+
+  const [conectando, setConectando] = useState(false)
+  async function conectarBanco() {
+    setError(null)
+    setConectando(true)
+    const fallo = await abrirConTicket('banco-auth')
+    if (fallo) setError(fallo)
+    setConectando(false)
+  }
 
   async function cargar() {
     const [c, s] = await Promise.all([
@@ -123,7 +132,7 @@ export default function CuentasBancoPanel() {
             </div>
           )
         })}
-        <BotonNeo onClick={() => window.open(URL_CONECTAR, '_blank', 'noopener')} bg={NARANJA}>Conectar banco</BotonNeo>
+        <BotonNeo onClick={conectarBanco} disabled={conectando} bg={NARANJA}>{conectando ? 'Abriendo…' : 'Conectar banco'}</BotonNeo>
       </div>
 
       {cuentas.length === 0 ? (

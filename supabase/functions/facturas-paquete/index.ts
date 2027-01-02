@@ -1,3 +1,6 @@
+// v6 (2-ene-2027, auditoría): relación por año sin mezclar años, error claro si falta un PDF o no hay facturas de Cade,
+//     PDF de Prior sin regenerar, solo marca envíos de factura no enviados, IVA de cada factura a 2 decimales y llama a
+//     factura-pdf con la clave de servicio.
 // FACTURAS · PAQUETE O BORRADOR — ERP David (v4: solo para administradores con sesión iniciada)
 // POST { mes: 'YYYY-MM-01', emisor: 'DAVID'|'JUAN', accion: 'zip'|'borrador' }
 // Con TUS plantillas Excel genera cada "FACTURA N.xlsx" + PDF y la "01 RELACIÓN FACTURAS" actualizada.
@@ -17,7 +20,10 @@ const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const serial = (d: string) => Math.round((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 86400000);
 const xmlEsc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const r4 = (n: number) => Math.round(n * 10000) / 10000;
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const ivaPct = (f: any) => Number(f.iva_pct ?? 21);
+// Fallo que entiende una persona: se devuelve con estado 200 para que la pantalla muestre el texto (con 500 no lo lee).
+class Aviso extends Error {}
 
 async function esAdmin(req: Request): Promise<boolean> {
   const auth = req.headers.get('Authorization') ?? '';
@@ -46,7 +52,7 @@ async function facturaXlsx(tpl: Uint8Array, f: any, mesTxt: string): Promise<Uin
   const zip = await JSZip.loadAsync(tpl);
   let s = await zip.file('xl/worksheets/sheet1.xml')!.async('string');
   const ss = leerSS(await zip.file('xl/sharedStrings.xml')!.async('string'));
-  const base = Number(f.base_imponible), iva = r4(base * 0.21), tot = r4(base + iva);
+  const base = Number(f.base_imponible), iva = Math.round(base * ivaPct(f)) / 100, tot = r2(base + iva);
   s = setV(s, 'E4', serial(f.fecha_factura));
   s = setV(s, 'E5', addStr(ss, String(f.serie ?? '') + String(f.numero_factura)));
   if (f.transportista) s = setV(s, 'E7', Number(f.transportista));
@@ -62,7 +68,8 @@ async function facturaXlsx(tpl: Uint8Array, f: any, mesTxt: string): Promise<Uin
   return await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
 }
 
-async function relacionXlsx(tpl: Uint8Array, facturas: any[]): Promise<Uint8Array> {
+// soloAnio: al partir de la relacion.xlsx de siempre se quitan las filas fechadas en otro año.
+async function relacionXlsx(tpl: Uint8Array, facturas: any[], soloAnio?: number): Promise<Uint8Array> {
   const zip = await JSZip.loadAsync(tpl);
   let s = await zip.file('xl/worksheets/sheet1.xml')!.async('string');
   const ss = leerSS(await zip.file('xl/sharedStrings.xml')!.async('string'));
@@ -71,13 +78,15 @@ async function relacionXlsx(tpl: Uint8Array, facturas: any[]): Promise<Uint8Arra
   // "15/17" (anotado a mano) cuenta como la factura 17.
   const valF = (x: string) => { const m = x.match(/<c r="F\d+"([^>]*)>\s*<v>([^<]*)<\/v>/); return m ? (/t="s"/.test(m[1]) ? (ss.list[+m[2]] ?? '') : m[2]).split('/').pop()!.trim() : ''; };
   const esDato = (x: string) => /<c r="A\d+"[^>]*t="s"/.test(x);
+  const anioFila = (x: string) => { const m = x.match(/<c r="B\d+"([^>]*)>\s*(?:<f>[^<]*<\/f>)?<v>([^<]*)<\/v>/); return m && !/t="s"/.test(m[1]) && +m[2] > 0 ? new Date(Date.UTC(1899, 11, 30) + +m[2] * 86400000).getUTCFullYear() : 0; };
   const zona: { n: number; xml: string }[] = [];
   for (const m of s.matchAll(/<row r="(\d+)"[^>]*?(?<!\/)>[\s\S]*?<\/row>/g)) { if (+m[1] >= 5 && +m[1] <= 195) zona.push({ n: +m[1], xml: m[0] }); }
   const vistos = new Set<string>(); const datos: string[] = []; const vacias: string[] = [];
   for (const f of zona) {
+    if (soloAnio && esDato(f.xml) && anioFila(f.xml) && anioFila(f.xml) !== soloAnio) continue;
     if (esDato(f.xml)) { const k = valF(f.xml); if (k && vistos.has(k)) continue; if (k) vistos.add(k); datos.push(f.xml); } else vacias.push(f.xml);
   }
-  if (datos.length + vacias.length < zona.length) { // había filas repetidas: se quitan y se compacta
+  if (datos.length + vacias.length < zona.length) { // había filas repetidas o de otro año: se quitan y se compacta
     while (datos.length + vacias.length < zona.length) vacias.push(vacias.length ? vacias[vacias.length - 1] : '<row r="0"></row>');
     let nAlb = 0; // los albaranes siguen la numeración correlativa tras quitar las repetidas
     const nuevas = [...datos.map(x => x.replace(/(<c r="C\d+"[^>]*><v>)\d+(<\/v>)/, (_m, a, b) => a + (++nAlb) + b)), ...vacias];
@@ -93,7 +102,7 @@ async function relacionXlsx(tpl: Uint8Array, facturas: any[]): Promise<Uint8Arra
   for (const f of facturas) {
     const num = String(f.serie ?? '') + String(f.numero_factura);
     if (ya.has(num) || fila >= 196) continue;
-    const bi = Number(f.base_imponible), iva = r4(bi * 0.21), tot = r4(bi + iva);
+    const bi = Number(f.base_imponible), iva = Math.round(bi * ivaPct(f)) / 100, tot = r2(bi + iva);
     const esCade = String(f.cliente).toUpperCase() === 'CADE';
     const conc = esCade ? `CADE ${f.transportista}` : 'Traslado mercancías Almacén Cocentaina';
     alb++;
@@ -101,9 +110,20 @@ async function relacionXlsx(tpl: Uint8Array, facturas: any[]): Promise<Uint8Arra
       `<c r="B${fila}" s="1"><v>${serial(f.fecha_factura)}</v></c><c r="C${fila}" s="2"><v>${alb}</v></c>` +
       `<c r="D${fila}" s="20" t="s"><v>${addStr(ss, conc)}</v></c><c r="E${fila}" s="1"><v>${serial(f.fecha_factura)}</v></c>` +
       `<c r="F${fila}" s="7" t="s"><v>${addStr(ss, num)}</v></c><c r="G${fila}" s="21"><v>${bi}</v></c>` +
-      `<c r="H${fila}" s="3"><f>Tabla2[[#This Row],[BI]]*0.21</f><v>${iva}</v></c><c r="I${fila}" s="4"><f>SUM(Tabla2[[#This Row],[BI]:[IVA]])</f><v>${tot}</v></c>`;
+      `<c r="H${fila}" s="3"><f>Tabla2[[#This Row],[BI]]*${ivaPct(f) / 100}</f><v>${iva}</v></c><c r="I${fila}" s="4"><f>SUM(Tabla2[[#This Row],[BI]:[IVA]])</f><v>${tot}</v></c>`;
     s = s.replace(new RegExp(`(<row r="${fila}"[^>]*>)[\\s\\S]*?(</row>)`), `$1${cells}$2`);
     fila++;
+  }
+  // Al quitar o reescribir filas no pueden quedar restos de fórmulas, o Excel pide "reparar" el archivo:
+  // se quitan las compartidas que se han quedado sin su original y la lista de cálculo (Excel la rehace solo).
+  const maestras = new Set([...s.matchAll(/<f\b(?=[^>]*\bref=)[^>]*\bsi="(\d+)"/g)].map(m => m[1]));
+  s = s.replace(/<f\b(?![^>]*\bref=)[^>]*\bsi="(\d+)"[^>]*\/>/g, (x, si) => maestras.has(si) ? x : '');
+  if (zip.file('xl/calcChain.xml')) {
+    zip.remove('xl/calcChain.xml');
+    for (const [ruta, re] of [['[Content_Types].xml', /<Override[^>]*calcChain[^>]*\/>/], ['xl/_rels/workbook.xml.rels', /<Relationship[^>]*calcChain[^>]*\/>/]] as [string, RegExp][]) {
+      const x = await zip.file(ruta)?.async('string');
+      if (x) zip.file(ruta, x.replace(re, ''));
+    }
   }
   zip.file('xl/worksheets/sheet1.xml', s); zip.file('xl/sharedStrings.xml', ss.xml);
   let wb = await zip.file('xl/workbook.xml')!.async('string');
@@ -142,25 +162,40 @@ Deno.serve(async (req) => {
     const d = new Date(mes + 'T00:00:00'); const mesTxt = `${MESES[d.getMonth()]} ${d.getFullYear()}`;
     const { data: facs } = await sb.from('facturas_emitidas').select('*').eq('emisor', emisor).eq('periodo', mes).order('numero_factura');
     if (!facs?.length) throw new Error('no hay facturas de ese mes para ese emisor');
+    if (accion === 'borrador' && !facs.some((f: any) => String(f.cliente).toUpperCase() === 'CADE'))
+      throw new Aviso(`No hay facturas de Cade de ${mesTxt}: no se ha preparado ningún correo.`);
     const { data: em } = await sb.from('config_emisores').select('*').eq('emisor', emisor).single();
     const tplCade = await bajar(`plantillas/${emisor}/factura_cade.xlsx`);
     const tplPrior = await bajar(`plantillas/${emisor}/factura_prior.xlsx`) ?? tplCade;
-    const tplRel = await bajar(`plantillas/${emisor}/relacion.xlsx`);
+    const anio = d.getFullYear();
+    // La relación de cada año se guarda aparte; la primera vez del año se parte de la relacion.xlsx de siempre.
+    const relAnio = await bajar(`plantillas/${emisor}/relacion-${anio}.xlsx`);
+    const tplRel = relAnio ?? await bajar(`plantillas/${emisor}/relacion.xlsx`);
     if (!tplCade || !tplRel) throw new Error('faltan las plantillas de ' + emisor + ' (factura y relación): súbelas una vez en Facturación ▸ Plantillas');
 
     const ficheros: { nombre: string; bytes: Uint8Array; tipo: string }[] = [];
     const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     for (const f of facs) {
-      const tpl = String(f.cliente).toUpperCase() === 'CADE' ? tplCade : tplPrior!;
-      ficheros.push({ nombre: `FACTURA_${f.serie ?? ''}${f.numero_factura}.xlsx`, bytes: await facturaXlsx(tpl, f, mesTxt), tipo: XLSX });
-      const p = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/factura-pdf`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ factura_id: f.id }) });
-      const pj = await p.json();
-      if (pj.ruta) { const pdf = await bajar(pj.ruta); if (pdf) ficheros.push({ nombre: `FACTURA_${f.serie ?? ''}${f.numero_factura}.pdf`, bytes: pdf, tipo: 'application/pdf' }); }
+      const esCade = String(f.cliente).toUpperCase() === 'CADE';
+      const tpl = esCade ? tplCade : tplPrior!;
+      const num = `${f.serie ?? ''}${f.numero_factura}`;
+      ficheros.push({ nombre: `FACTURA_${num}.xlsx`, bytes: await facturaXlsx(tpl, f, mesTxt), tipo: XLSX });
+      let pdf: Uint8Array | null = null;
+      if (esCade) {
+        const p = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/factura-pdf`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}` }, body: JSON.stringify({ factura_id: f.id }) });
+        const pj = await p.json().catch(() => ({}));
+        if (pj.ruta) pdf = await bajar(pj.ruta);
+      } else if (f.pdf_ruta) {
+        pdf = await bajar(f.pdf_ruta); // el de Prior lo hace su robot con su formato: no se regenera
+      }
+      // En el correo a Cade solo van las de Cade: un PDF de Prior que falte no lo bloquea.
+      if (!pdf && (esCade || accion !== 'borrador')) throw new Aviso(`No se ha podido preparar el PDF de la factura ${num}: no se ha generado ${accion === 'borrador' ? 'el correo' : 'la descarga'} para no dejarlo incompleto.`);
+      if (pdf) ficheros.push({ nombre: `FACTURA_${num}.pdf`, bytes: pdf, tipo: 'application/pdf' });
     }
-    const { data: todas } = await sb.from('facturas_emitidas').select('*').eq('emisor', emisor).gte('fecha_factura', `${d.getFullYear()}-01-01`).order('fecha_factura').order('numero_factura');
-    const rel = await relacionXlsx(tplRel, todas ?? []);
-    await sb.storage.from('documentacion').upload(`plantillas/${emisor}/relacion.xlsx`, rel, { upsert: true, contentType: XLSX });
-    ficheros.push({ nombre: `01_RELACIÓN_FACTURAS_${d.getFullYear()}.xlsx`, bytes: rel, tipo: XLSX });
+    const { data: todas } = await sb.from('facturas_emitidas').select('*').eq('emisor', emisor).gte('fecha_factura', `${anio}-01-01`).lte('fecha_factura', `${anio}-12-31`).order('fecha_factura').order('numero_factura');
+    const rel = await relacionXlsx(tplRel, todas ?? [], relAnio ? undefined : anio);
+    await sb.storage.from('documentacion').upload(`plantillas/${emisor}/relacion-${anio}.xlsx`, rel, { upsert: true, contentType: XLSX });
+    ficheros.push({ nombre: `01_RELACIÓN_FACTURAS_${anio}.xlsx`, bytes: rel, tipo: XLSX });
 
     if (accion === 'borrador') {
       const cade = facs.filter((f: any) => String(f.cliente).toUpperCase() === 'CADE');
@@ -178,7 +213,7 @@ Deno.serve(async (req) => {
         const ruta = `paquetes/JUAN/${mes.slice(0, 7)}/Facturas Juan ${mesTxt}.eml`;
         await sb.storage.from('documentacion').upload(ruta, eml, { upsert: true, contentType: 'message/rfc822' });
         const { data: s } = await sb.storage.from('documentacion').createSignedUrl(ruta, 3600, { download: true });
-        await sb.from('envios_cade').update({ estado: 'borrador_eml', detalle: 'Correo preparado para abrir en Outlook (admin@streatlab.com)' }).in('factura_id', cade.map((f: any) => f.id));
+        await sb.from('envios_cade').update({ estado: 'borrador_eml', detalle: 'Correo preparado para abrir en Outlook (admin@streatlab.com)' }).in('factura_id', cade.map((f: any) => f.id)).eq('tipo', 'factura').neq('estado', 'enviado');
         return Response.json({ ok: true, eml: true, url: s?.signedUrl, adjuntos: adj.map(a => a.nombre) }, { headers: cors });
       }
 
@@ -187,7 +222,7 @@ Deno.serve(async (req) => {
       const r = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/drafts', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: { raw: b64url(raw) } }) });
       const j = await r.json(); if (!r.ok) throw new Error('Gmail: ' + JSON.stringify(j).slice(0, 200));
-      await sb.from('envios_cade').update({ estado: 'borrador_gmail', detalle: `Borrador preparado en ${buzon}` }).in('factura_id', cade.map((f: any) => f.id));
+      await sb.from('envios_cade').update({ estado: 'borrador_gmail', detalle: `Borrador preparado en ${buzon}` }).in('factura_id', cade.map((f: any) => f.id)).eq('tipo', 'factura').neq('estado', 'enviado');
       return Response.json({ ok: true, borrador: true, buzon, adjuntos: adj.map(a => a.nombre) }, { headers: cors });
     }
 
@@ -198,6 +233,6 @@ Deno.serve(async (req) => {
     const { data: s } = await sb.storage.from('documentacion').createSignedUrl(ruta, 3600, { download: true });
     return Response.json({ ok: true, url: s?.signedUrl, ficheros: ficheros.map(f => f.nombre) }, { headers: cors });
   } catch (e) {
-    return Response.json({ error: String((e as Error)?.message ?? e) }, { status: 500, headers: cors });
+    return Response.json({ error: String((e as Error)?.message ?? e) }, { status: e instanceof Aviso ? 200 : 500, headers: cors });
   }
 });

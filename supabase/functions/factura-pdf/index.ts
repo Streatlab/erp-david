@@ -1,3 +1,4 @@
+// v5 (2-ene-2027, auditoría): solo un administrador con sesión iniciada o la clave de servicio (facturas-paquete).
 // FACTURA PDF — ERP David (v4: concepto largo en varias líneas; v3: números alineados sin solapes y comprobación antes de guardar). Mismo formato que la plantilla Excel de David y Juan (negro y gris, sin color).
 // POST { factura_id }  → guarda el PDF en bucket documentacion/facturas/... y devuelve enlace firmado.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
@@ -9,8 +10,21 @@ const eur = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 2,
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const fechaLarga = (d: string) => { const [y, m, dd] = d.split('-'); return `${+dd} de ${MESES[+m - 1]} de ${y}`; };
 
+// Pasa facturas-paquete (clave de servicio) o la web con la sesión de un administrador.
+async function autorizado(req: Request): Promise<boolean> {
+  const auth = req.headers.get('Authorization') ?? '';
+  if (!auth.startsWith('Bearer ')) return false;
+  if (auth === `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`) return true;
+  const c = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
+  const { data: u } = await c.auth.getUser();
+  if (!u?.user) return false;
+  const { data } = await c.rpc('es_admin');
+  return data === true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (!(await autorizado(req))) return Response.json({ error: 'solo administradores con sesión iniciada' }, { status: 401, headers: cors });
   try {
     const { factura_id } = await req.json();
     const { data: f, error } = await sb.from('facturas_emitidas').select('*').eq('id', factura_id).single();

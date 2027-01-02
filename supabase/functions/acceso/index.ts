@@ -1,3 +1,4 @@
+// v4 (2-ene-2027, auditoría): nombre + PIN con bloqueo creciente (15 min, 1 h, 24 h) y tope de 20 fallos al día por nombre.
 // Función `acceso` — entrada rápida al ERP sin sesión (PIN por dispositivo y huella).
 // Acciones: metodos · pin-crear · pin-entrar · nombre-pin-entrar · huella-registrar · huella-reto · huella-entrar
 // pin-crear y huella-registrar exigen sesión real (Authorization: Bearer <jwt de usuario>).
@@ -56,6 +57,59 @@ async function enlaceMagico(email: string) {
   const { data, error } = await sb.auth.admin.generateLink({ type: 'magiclink', email })
   if (error || !data?.properties?.hashed_token) throw new Error(error?.message ?? 'sin token')
   return data.properties.hashed_token
+}
+
+// Nombre + PIN: los fallos se cuentan en robot_log (fuente acceso_pin) durante 24 h. Que el admin ponga
+// un PIN nuevo pone la cuenta a cero. Si el registro fallara, queda el bloqueo de 15 min de la base.
+const HORA = 3_600_000
+const TOPE_DIA = 20
+type RespPin = { resultado: string; bloqueado_hasta: string | null; restantes: number }
+
+async function comprobarPinNombre(u: { id: number; pin_fijado_en: string | null; pin_bloqueado_hasta: string | null }, pin: string): Promise<RespPin> {
+  const bloqueado = (hasta: string): RespPin => ({ resultado: 'bloqueado', bloqueado_hasta: hasta, restantes: 0 })
+  if (u.pin_bloqueado_hasta && Date.parse(u.pin_bloqueado_hasta) > Date.now()) return bloqueado(u.pin_bloqueado_hasta)
+
+  // El intento se apunta ANTES de mirar el PIN, para que muchas peticiones a la vez no se salten el tope.
+  const marca = `u:${u.id}`
+  let idIntento: number | null = null
+  let previos: { estado: string; created_at: string }[] = []
+  if (u.pin_fijado_en) {
+    const desde = new Date(Math.max(Date.now() - 24 * HORA, Date.parse(u.pin_fijado_en))).toISOString()
+    const { data: nuevo } = await sb.from('robot_log').insert({ fuente: 'acceso_pin', estado: 'pin_fallo', detalle: marca }).select('id').single()
+    idIntento = nuevo?.id ?? null
+    if (idIntento !== null) {
+      const { data } = await sb.from('robot_log').select('estado, created_at').eq('fuente', 'acceso_pin').eq('detalle', marca)
+        .in('estado', ['pin_fallo', 'pin_bloqueo']).gte('created_at', desde).neq('id', idIntento)
+        .order('created_at', { ascending: true }).limit(100)
+      previos = data ?? []
+    }
+  }
+  const borrarIntento = async () => { if (idIntento !== null) await sb.from('robot_log').delete().eq('id', idIntento) }
+  const bloquear = async (hasta: string) => {
+    const { error } = await sb.from('usuarios').update({ pin_bloqueado_hasta: hasta }).eq('id', u.id)
+    if (error) throw error
+    return bloqueado(hasta)
+  }
+
+  if (previos.length >= TOPE_DIA) {
+    await borrarIntento()
+    return bloquear(new Date(Date.parse(previos[0].created_at) + 24 * HORA).toISOString())
+  }
+
+  const { data, error } = await sb.rpc('usuario_pin_comprobar', { p_id: u.id, p_pin: pin })
+  if (error) { await borrarIntento(); throw error }
+  const r = (Array.isArray(data) ? data[0] : data) as RespPin
+  if (r?.resultado !== 'incorrecto' && r?.resultado !== 'bloqueado') { await borrarIntento(); return r }
+  if (idIntento === null) return r
+
+  const topeAlcanzado = previos.length + 1 >= TOPE_DIA
+  let bloqueos = previos.filter(p => p.estado === 'pin_bloqueo').length
+  if (r.resultado === 'bloqueado') {
+    bloqueos++
+    await sb.from('robot_log').update({ estado: 'pin_bloqueo' }).eq('id', idIntento)
+  }
+  const horas = topeAlcanzado ? 24 : r.resultado !== 'bloqueado' ? 0 : bloqueos >= 3 ? 24 : bloqueos === 2 ? 1 : 0
+  return horas ? bloquear(new Date(Date.now() + horas * HORA).toISOString()) : r
 }
 
 // Firma ECDSA de WebAuthn viene en DER; WebCrypto quiere r||s (64 bytes)
@@ -130,13 +184,11 @@ Deno.serve(async (req) => {
     if (accion === 'nombre-pin-entrar') {
       const nombre = String(body.nombre ?? '').trim().replace(/[%_\\]/g, '')
       if (!nombre || !dispositivo) return json({ error: 'nombre' }, 403)
-      const { data: us } = await sb.from('usuarios').select('id, nombre, email').ilike('nombre', nombre).eq('activo', true).eq('perfil', 'repartidor')
+      const { data: us } = await sb.from('usuarios').select('id, nombre, email, pin_fijado_en, pin_bloqueado_hasta').ilike('nombre', nombre).eq('activo', true).eq('perfil', 'repartidor')
       if (!us || us.length !== 1) return json({ error: 'nombre' }, 403)
       const u = us[0]
       const pin = String(body.pin ?? '')
-      const { data, error } = await sb.rpc('usuario_pin_comprobar', { p_id: u.id, p_pin: pin })
-      if (error) throw error
-      const r = Array.isArray(data) ? data[0] : data
+      const r = await comprobarPinNombre(u, pin)
       if (r?.resultado !== 'ok') return json({ error: r?.resultado ?? 'incorrecto', bloqueado_hasta: r?.bloqueado_hasta ?? null, restantes: r?.restantes ?? 0 }, 403)
       let email = u.email as string | null
       if (!email) {

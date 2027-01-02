@@ -1,4 +1,7 @@
+// v2 (2-ene-2027, auditoría): «Conectar buzón» pide un permiso de 10 minutos; se quita la dirección con llave fija.
+// v3 (2-ene-2027, auditoría): si el servidor falla se enseña su motivo, y así aparece «Conectar buzón» cuando toca.
 import { useEffect, useState } from 'react'
+import { abrirConTicket } from '@/lib/abrirConTicket'
 import { supabase } from '@/lib/supabase'
 import { INK, ARENA, BLANCO, GRIS, OLIVA, TERRA, NARANJA, MARINO, OSW, BORDER_CARD, SHADOW } from '@/styles/neobrutal'
 
@@ -18,13 +21,21 @@ const PLANTILLAS = [
   { f: 'factura_prior.xlsx', l: 'Factura Prior (una tuya ya hecha)' },
   { f: 'relacion.xlsx', l: '01 Relación de facturas actual' },
 ]
-const AUTH_DAVID = 'https://rribmludsuirmyprfkop.supabase.co/functions/v1/correo-auth?llave=david-correo-2026&accion=conectar&cuenta=david'
 
 export default function EnvioFacturas({ mes }: { mes: string }) {
   const [tiene, setTiene] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState<string | null>(null)
   const [msg, setMsg] = useState<Record<string, string>>({})
   const [verPlantillas, setVerPlantillas] = useState(false)
+
+  const [conectando, setConectando] = useState(false)
+  const [falloBuzon, setFalloBuzon] = useState<string | null>(null)
+  async function conectarBuzon() {
+    setFalloBuzon(null)
+    setConectando(true)
+    setFalloBuzon(await abrirConTicket('correo-auth'))
+    setConectando(false)
+  }
 
   async function revisar() {
     const out: Record<string, boolean> = {}
@@ -44,10 +55,13 @@ export default function EnvioFacturas({ mes }: { mes: string }) {
   }
 
   async function ejecutar(em: string, accion: 'zip' | 'borrador') {
-    setBusy(`${em}-${accion}`); setMsg(m => ({ ...m, [em]: '' }))
+    setBusy(`${em}-${accion}`); setMsg(m => ({ ...m, [em]: '' })); setFalloBuzon(null)
     const { data, error } = await supabase.functions.invoke('facturas-paquete', { body: { mes, emisor: em, accion } })
+    // Cuando el servidor responde con fallo, el motivo viene dentro de la respuesta y no en data.
+    const cuerpo = error?.context instanceof Response ? await error.context.json().catch(() => null) : null
     setBusy(null)
-    const err = error ? (data?.error ?? error.message) : data?.error
+    let err: string | undefined = error ? (cuerpo?.error ?? error.message) : data?.error
+    if (err?.startsWith('Gmail:')) err = 'No se ha podido crear el borrador en Gmail. Inténtalo de nuevo en un momento.'
     if (err) { setMsg(m => ({ ...m, [em]: err })); return }
     if (accion === 'zip' && data?.url) { window.open(data.url, '_blank'); setMsg(m => ({ ...m, [em]: `Descargado: ${data.ficheros.join(', ')}` })) }
     if (accion === 'borrador' && data?.eml && data?.url) {
@@ -81,9 +95,10 @@ export default function EnvioFacturas({ mes }: { mes: string }) {
                 {boton(busy === `${e.k}-zip` ? 'Preparando…' : 'Descargar facturas + relación', () => ejecutar(e.k, 'zip'), MARINO, !!busy || !ok)}
                 {boton(busy === `${e.k}-borrador` ? 'Preparando…' : e.gmail ? 'Correo en borrador (Gmail)' : 'Correo para Outlook', () => ejecutar(e.k, 'borrador'), NARANJA, !!busy || !ok)}
               </div>
-              {msg[e.k] && <div style={{ fontSize: 12, fontWeight: 600, marginTop: 8, color: /^No |falta|Gmail:|error|no está/i.test(msg[e.k]) ? TERRA : OLIVA }}>
-                {msg[e.k]}{e.gmail && /no está conectado|volver a conectar/.test(msg[e.k]) && <> · <a href={AUTH_DAVID} target="_blank" rel="noreferrer" style={{ color: INK }}>Conectar buzón</a></>}
+              {msg[e.k] && <div style={{ fontSize: 12, fontWeight: 600, marginTop: 8, color: /^No |falta|error|no está|no da permiso|no hay/i.test(msg[e.k]) ? TERRA : OLIVA }}>
+                {msg[e.k]}{e.gmail && /no está conectado|volver a conectar/.test(msg[e.k]) && <> · <button onClick={conectarBuzon} disabled={conectando} style={{ background: 'none', border: 'none', padding: 0, color: INK, textDecoration: 'underline', font: 'inherit', cursor: conectando ? 'wait' : 'pointer' }}>{conectando ? 'Abriendo…' : 'Conectar buzón'}</button></>}
               </div>}
+              {e.gmail && falloBuzon && <div style={{ fontSize: 12, fontWeight: 600, marginTop: 6, color: TERRA }}>{falloBuzon}</div>}
             </div>
           )
         })}

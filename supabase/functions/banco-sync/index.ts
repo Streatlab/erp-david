@@ -1,4 +1,6 @@
 // BANCO · ROBOT NOCTURNO (Enable Banking) — ERP David
+// v7 (2-ene-2027, auditoría): aviso con enlace a la pantalla de Bancos sin llave ni vista previa y solo a temas todo/robots;
+//     no sigue si falla una lectura; no pierde movimientos repetidos; el estado del banco se guarda en una frase llana.
 // v2: descarga movimientos + vigila caducidad y avisa por WhatsApp (Green API propia de David) a <=15 dias.
 // v3 (02-oct-2026): si el banco solo permite pedir los ultimos 90 dias (N26 devolvia 422 cada noche en una
 //     subcuenta sin historico), se repite la descarga acotada a 89 dias en vez de fallar.
@@ -13,7 +15,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2';
 const API = 'https://api.enablebanking.com';
 const LLAVE = Deno.env.get('LLAVE_BANCO') ?? ''; // la llave no se guarda en el repo (ver README)
 const INICIO = '2026-04-28';
-const ENLACE = `https://rribmludsuirmyprfkop.supabase.co/functions/v1/banco-auth?llave=${LLAVE}&accion=iniciar&banco=`;
+const ENLACE = 'https://davidparte.vercel.app/configuracion/bancos'; // solo abre la pantalla: no crea conexiones
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
 const b64url = (b: ArrayBuffer | Uint8Array) => {
@@ -54,8 +56,10 @@ async function avisarWhatsapp(texto: string, banco = 'prueba'): Promise<string> 
     .eq('plataforma', 'green_api').eq('activo', true).limit(1).maybeSingle();
   if (!cred?.usuario || !cred?.password) return 'sin_whatsapp_configurado';
   const base = (cred.url_base || 'https://api.green-api.com').replace(/\/$/, '');
-  const { data: destinos } = await sb.from('avisos_whatsapp').select('destino, banco_desde').eq('activo', true);
-  if (!destinos?.length) return 'sin_destinos';
+  const { data: activos, error: eDest } = await sb.from('avisos_whatsapp').select('destino, banco_desde, temas').eq('activo', true);
+  if (eDest) { await log('error', `destinos de aviso: ${eDest.message}`.slice(0, 300)); return 'sin_destinos'; }
+  const destinos = (activos ?? []).filter((d: any) => ((d.temas ?? ['todo']) as string[]).some((t) => t === 'todo' || t === 'robots'));
+  if (!destinos.length) return 'sin_destinos';
   let ok = 0, espera = 0;
   for (const d of destinos) {
     const hasta = esperarHasta(d.banco_desde);
@@ -66,7 +70,7 @@ async function avisarWhatsapp(texto: string, banco = 'prueba'): Promise<string> 
     }
     const chatId = `${String(d.destino).replace(/\D/g, '')}@c.us`;
     const r = await fetch(`${base}/waInstance${cred.usuario}/sendMessage/${cred.password}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId, message: texto }),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId, message: texto, linkPreview: false }),
     }).catch(() => null);
     if (r?.ok) ok++;
   }
@@ -84,10 +88,9 @@ async function vigilarBanco(banco: string, valida_hasta: string | null) {
   const desde = new Date(Date.now() - 20 * 3600 * 1000).toISOString();
   const { count } = await sb.from('robot_log').select('id', { count: 'exact', head: true }).eq('fuente', fuente).eq('estado', 'alerta').gte('created_at', desde);
   if ((count ?? 0) > 0) return;
-  const enlace = ENLACE + encodeURIComponent(banco);
   const msg = estado === 'caducada'
-    ? `⚠️ ERP David · Conexión de ${banco} CADUCADA (${f})\nYa no entran sus movimientos. Renuévala aquí con tus claves del banco:\n${enlace}`
-    : `⚠️ ERP David · Conexión de ${banco} caduca en ${quedan} día(s) (${f})\nRenuévala antes con tus claves del banco:\n${enlace}`;
+    ? `⚠️ ERP David · Conexión de ${banco} CADUCADA (${f})\nYa no entran sus movimientos. Renuévala en Ajustes ▸ Bancos con tus claves del banco:\n${ENLACE}`
+    : `⚠️ ERP David · Conexión de ${banco} caduca en ${quedan} día(s) (${f})\nRenuévala antes en Ajustes ▸ Bancos con tus claves del banco:\n${ENLACE}`;
   const res = await avisarWhatsapp(msg, banco);
   await log('alerta', `${banco}: ${estado} (${f}) whatsapp ${res}`, fuente);
 }
@@ -135,38 +138,48 @@ async function descargarConTope(tok: string, uid: string, desde: string, etiquet
 type Cuenta = { cuenta_uid: string; descargar: boolean; personal: boolean };
 
 async function cuentasConocidas(): Promise<Map<string, Cuenta>> {
-  const { data } = await sb.from('cuentas_bancarias').select('cuenta_uid, descargar, personal').not('cuenta_uid', 'is', null);
+  const { data, error } = await sb.from('cuentas_bancarias').select('cuenta_uid, descargar, personal').not('cuenta_uid', 'is', null);
+  if (error) throw new Error(`lectura de cuentas: ${error.message}`);
   return new Map((data ?? []).map((c: any) => [c.cuenta_uid, c as Cuenta]));
 }
 
 async function volcar(cuentas: Map<string, Cuenta>) {
-  const { data: reglas } = await sb.from('reglas_conciliacion').select('patron, categoria_codigo, prioridad, tipo_categoria, subcategoria, comercio').eq('activa', true);
+  const { data: reglas, error: eReglas } = await sb.from('reglas_conciliacion').select('patron, categoria_codigo, prioridad, tipo_categoria, subcategoria, comercio').eq('activa', true);
+  if (eReglas) throw new Error(`lectura de reglas: ${eReglas.message}`);
   const rs = (reglas ?? []).filter((r: any) => r.patron && r.categoria_codigo)
     .map((r: any) => ({ p: norm(r.patron), c: r.categoria_codigo, pr: r.prioridad ?? 0, t: r.tipo_categoria ?? null, s: r.subcategoria ?? null, co: r.comercio ?? null }))
     .sort((a: any, b: any) => b.pr - a.pr || b.p.length - a.p.length);
-  const { data: filas } = await sb.from('banco_movimientos_raw').select('*').eq('volcado', false).gte('fecha', INICIO).order('fecha').limit(2000);
+  const { data: filas, error: eFilas } = await sb.from('banco_movimientos_raw').select('*').eq('volcado', false).gte('fecha', INICIO).order('fecha').limit(2000);
+  if (eFilas) throw new Error(`lectura de movimientos: ${eFilas.message}`);
   let n = 0;
   for (const m of filas ?? []) {
     const imp = Number(m.importe);
     const cn = norm(m.concepto);
     const base = `${m.fecha}|${imp.toFixed(2)}|${(m.concepto ?? '').toLowerCase()}|`;
-    const { count } = await sb.from('conciliacion').select('id', { count: 'exact', head: true }).like('dedup_key', `${base.replace(/[%_]/g, '\\$&')}%`);
+    const { count, error: eCuenta } = await sb.from('conciliacion').select('id', { count: 'exact', head: true }).like('dedup_key', `${base.replace(/[%_]/g, '\\$&')}%`);
+    if (eCuenta) { await log('volcado_error', `${m.id}: recuento: ${eCuenta.message}`.slice(0, 300)); continue; }
     // v5: las reglas de INGRESO solo valen para importes positivos (las de gasto valen siempre: abonos y devoluciones)
     const regla = rs.find((r: any) => r.p && cn.includes(r.p) && !(r.t === 'ingreso' && imp < 0));
     const personal = !!cuentas.get(m.cuenta_uid)?.personal;
     const sinRegla = personal
       ? (imp < 0 ? 'pendiente-personal-gasto' : 'pendiente-personal-ingreso')
       : (imp < 0 ? 'pendiente-revisar-gasto' : 'pendiente-revisar-ingreso');
-    const { error } = await sb.from('conciliacion').insert([{
+    const fila = {
       fecha: m.fecha, concepto: m.concepto, importe: imp, tipo: imp < 0 ? 'gasto' : 'ingreso',
       categoria: regla?.c ?? sinRegla,
       subcategoria: regla?.s ?? null, comercio: regla?.co ?? null,
-      mes: String(m.fecha).slice(0, 7), dedup_key: `${base}${count ?? 0}`,
+      mes: String(m.fecha).slice(0, 7),
       origen_efectivo: cn.startsWith('ret. efectivo') || cn.startsWith('retirada efectivo'),
       cuenta_origen: m.iban ?? m.cuenta_uid ?? null,
       notas: `Banco ${m.banco}${m.iban ? ' …' + String(m.iban).slice(-4) : ''} (robot)`,
-    }]);
-    if (!error || String(error.code) === '23505') { await sb.from('banco_movimientos_raw').update({ volcado: true }).eq('id', m.id); if (!error) n++; }
+    };
+    // Si el sufijo ya está ocupado (huecos por borrados), se prueba el siguiente: nunca se da por volcado sin insertarlo.
+    let error: any = null;
+    for (let suf = count ?? 0, intentos = 0; intentos < 50; suf++, intentos++) {
+      ({ error } = await sb.from('conciliacion').insert([{ ...fila, dedup_key: `${base}${suf}` }]));
+      if (String(error?.code) !== '23505') break;
+    }
+    if (!error) { await sb.from('banco_movimientos_raw').update({ volcado: true }).eq('id', m.id); n++; }
     else await log('volcado_error', `${m.id}: ${error.message}`.slice(0, 300));
   }
   return n;
@@ -180,16 +193,19 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ whatsapp: r }), { headers: { 'Content-Type': 'application/json' } });
   }
   const res: any = { cuentas: 0, omitidas: 0, nuevos: 0, volcados: 0, avisos: [] as string[] };
+  // Para la frase que lee una persona en robot_salud (lo técnico va solo a robot_log)
+  const caducados = new Set<string>(), rechazados = new Set<string>(), fallidos = new Set<string>();
   try {
     const tok = await token();
     const cuentas = await cuentasConocidas();
-    const { data: ses } = await sb.from('banco_sesiones').select('*').eq('estado', 'autorizada').order('id', { ascending: false });
+    const { data: ses, error: eSes } = await sb.from('banco_sesiones').select('*').eq('estado', 'autorizada').order('id', { ascending: false });
+    if (eSes) throw new Error(`lectura de sesiones: ${eSes.message}`);
     const vistos = new Set<string>();
     const vigilados = new Set<string>();
     for (const s of ses ?? []) {
       if (!vigilados.has(s.banco)) { vigilados.add(s.banco); await vigilarBanco(s.banco, s.valida_hasta ?? null); }
       if (s.valida_hasta && new Date(s.valida_hasta).getTime() < Date.now()) {
-        await sb.from('banco_sesiones').update({ estado: 'caducada' }).eq('id', s.id); res.avisos.push(`${s.banco} caducado`); continue;
+        await sb.from('banco_sesiones').update({ estado: 'caducada' }).eq('id', s.id); res.avisos.push(`${s.banco} caducado`); caducados.add(s.banco); continue;
       }
       for (const c of (s.cuentas ?? []) as any[]) {
         if (!c.uid || vistos.has(c.uid)) continue; vistos.add(c.uid);
@@ -212,13 +228,19 @@ Deno.serve(async (req: Request) => {
           const txs = await descargarConTope(tok, c.uid, desde, etiqueta);
           res.cuentas++;
           const filas: any[] = [];
+          const repes = new Map<string, number>();
           for (const t of txs) {
             if (t.status && t.status !== 'BOOK') continue;
             const fecha = t.booking_date ?? t.value_date ?? t.transaction_date; if (!fecha) continue;
             let imp = Number(t.transaction_amount?.amount ?? 0);
             if (t.credit_debit_indicator === 'DBIT' && imp > 0) imp = -imp;
             const con = concepto(t);
-            const huella = await sha256(`${c.iban ?? c.uid}|${fecha}|${imp.toFixed(2)}|${con}|${t.entry_reference ?? t.transaction_id ?? ''}`);
+            const ref = t.entry_reference ?? t.transaction_id ?? '';
+            let firma = `${c.iban ?? c.uid}|${fecha}|${imp.toFixed(2)}|${con}|${ref}`;
+            // Sin referencia del banco, dos cargos iguales el mismo día son dos movimientos. El primero conserva
+            // la huella de siempre (no se vuelve a insertar lo ya descargado); el 2º y siguientes llevan su ordinal.
+            if (!ref) { const vez = (repes.get(firma) ?? 0) + 1; repes.set(firma, vez); if (vez > 1) firma += `|${vez}`; }
+            const huella = await sha256(firma);
             filas.push({ banco: s.banco, iban: c.iban ?? null, cuenta_uid: c.uid, entry_reference: t.entry_reference ?? t.transaction_id ?? null,
               fecha, fecha_valor: t.value_date ?? null, importe: imp, moneda: t.transaction_amount?.currency ?? 'EUR', concepto: con,
               contraparte: (imp < 0 ? t.creditor?.name : t.debtor?.name) ?? null, estado_banco: t.status ?? null, crudo: t, huella, volcado: false });
@@ -228,19 +250,28 @@ Deno.serve(async (req: Request) => {
             if (error) throw new Error(error.message);
             res.nuevos += data?.length ?? 0;
           }
-        } catch (e) { res.avisos.push(`${etiqueta}: ${(e as Error).message}`.slice(0, 200)); }
+        } catch (e) {
+          const m = (e as Error).message;
+          res.avisos.push(`${etiqueta}: ${m}`.slice(0, 200));
+          (/transacciones 401|EXPIRED_SESSION|CLOSED_SESSION/.test(m) ? rechazados : fallidos).add(s.banco);
+        }
       }
     }
     res.volcados = await volcar(cuentas);
     const estado = res.avisos.length ? 'aviso' : 'ok';
     const det = `${res.cuentas} cuentas, ${res.nuevos} nuevos, ${res.volcados} a conciliacion${res.omitidas ? `, ${res.omitidas} sin descargar` : ''}${res.avisos.length ? ' · ' + res.avisos.join(' · ') : ''}`;
     await log(estado, det);
-    await sb.from('robot_salud').upsert([{ fuente: 'banco_sync', ultima_ejecucion: new Date().toISOString(), ultimo_dato: new Date().toISOString().slice(0, 10), estado, detalle: det.slice(0, 500) }], { onConflict: 'fuente' });
+    const frases = [`${res.cuentas} cuentas leídas, ${res.nuevos} movimientos nuevos y ${res.volcados} pasados a Conciliación.`];
+    for (const b of caducados) frases.push(`La conexión de ${b} ha caducado.`);
+    // «(código 401)» se mantiene porque el aviso diario (aviso_robots) lo busca para avisar de este fallo.
+    for (const b of rechazados) frases.push(`${b} no deja leer movimientos: hay que volver a conectarlo (código 401).`);
+    for (const b of fallidos) frases.push(`No se ha podido descargar alguna cuenta de ${b}.`);
+    await sb.from('robot_salud').upsert([{ fuente: 'banco_sync', ultima_ejecucion: new Date().toISOString(), ultimo_dato: new Date().toISOString().slice(0, 10), estado, detalle: frases.join(' ').slice(0, 500) }], { onConflict: 'fuente' });
     return new Response(JSON.stringify(res), { headers: { 'Content-Type': 'application/json' } });
   } catch (e) {
     const msg = String((e as Error)?.message ?? e);
     await log('error', msg);
-    await sb.from('robot_salud').upsert([{ fuente: 'banco_sync', ultima_ejecucion: new Date().toISOString(), estado: 'error', detalle: msg.slice(0, 500) }], { onConflict: 'fuente' });
+    await sb.from('robot_salud').upsert([{ fuente: 'banco_sync', ultima_ejecucion: new Date().toISOString(), estado: 'error', detalle: 'El robot del banco no ha podido terminar la descarga. Se volverá a intentar en la próxima pasada.' }], { onConflict: 'fuente' });
     return new Response(JSON.stringify({ error: msg }), { status: 500 });
   }
 });

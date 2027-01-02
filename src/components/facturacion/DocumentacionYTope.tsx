@@ -1,8 +1,9 @@
+// v2 (2-ene-2027, auditoría): aviso arriba cuando un emisor pasa del 80 % del tope anual, con el margen que le queda.
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useSubidaDocumentacion } from '@/hooks/useSubidaDocumentacion'
 import { BotonSubirDocumentacion, ResultadoSubida, MarcaEnviadaCade } from '@/components/facturacion/SubidaDocumentacion'
-import { INK, ARENA, BLANCO, GRIS, OLIVA, TERRA, NARANJA, OSW, BORDER, BORDER_CARD, PAD, eyebrow, d } from '@/styles/neobrutal'
+import { INK, ARENA, BLANCO, GRIS, OLIVA, TERRA, NARANJA, AMBAR, OSW, BORDER, BORDER_CARD, PAD, eyebrow, d } from '@/styles/neobrutal'
 
 /* Facturación ▸ Documentación mensual para Cade (mes anterior) + tope de facturación anual por emisor.
    Rubén saca la documentación con certificado digital y la sube aquí de una vez, la de David y la de Juan
@@ -42,9 +43,24 @@ export default function DocumentacionYTope() {
   const mesTxt = mes ? `${MESES[mes.getMonth()]} ${mes.getFullYear()}` : ''
   const faltan = pend.filter(p => p.estado === 'pedir').length
   const emisores = Array.from(new Set(pend.map(p => p.emisor)))
+  const cercaDelTope = topes.filter(t => Number(t.pct_consumido) >= 80)
 
   return (
     <section style={{ background: faltan ? NARANJA : OLIVA, borderBottom: BORDER, padding: `22px ${PAD}` }}>
+      {cercaDelTope.length > 0 && (
+        <div role="alert" style={{ background: AMBAR, color: INK, border: BORDER_CARD, padding: '12px 14px', marginBottom: 16, fontSize: 14, fontWeight: 700 }}>
+          {cercaDelTope.map(t => {
+            const margen = Number(t.margen_restante)
+            return (
+              <div key={t.emisor}>
+                Atención: {NOMBRE[t.emisor] ?? t.emisor} lleva el {Number(t.pct_consumido).toLocaleString('es-ES')} % del tope anual de facturación.{' '}
+                {margen > 0 ? `Le quedan ${eur(margen)}.` : margen < 0 ? `Se ha pasado en ${eur(-margen)}.` : 'No le queda margen.'}
+              </div>
+            )
+          })}
+        </div>
+      )}
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 18, flexWrap: 'wrap' }}>
         <div>
           <span style={eyebrow(INK, ARENA)}>Documentación Cade · {mesTxt}</span>

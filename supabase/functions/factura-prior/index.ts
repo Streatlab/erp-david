@@ -1,3 +1,4 @@
+// v5 (2-ene-2027, auditoría): completa PDF/tarea si quedaron a medias, cuenta solo los WhatsApp que salen, aviso de fallo en llano (solo tema 'todo') y correo de Juan sin enviar (.eml) con enlace de 7 días.
 // FACTURA PRIOR — ERP David. Factura quincenal de Juan a Muestrarios Prior (4 servicios × 600 € + IVA).
 // Cron días 1 y 16: día 1 → fecha último día del mes anterior (2ª quincena); día 16 → fecha 15 (1ª quincena).
 // Nº = siguiente de Juan en el año. Registra en facturas_emitidas (PENDIENTE), PDF en documentacion/,
@@ -74,32 +75,104 @@ async function hacerPdf(f: Record<string, any>) {
   const ruta = `facturas/${EMISOR}/${String(f.fecha_factura).slice(0, 4)}/factura-${f.numero_factura}-prior.pdf`;
   const up = await sb.storage.from('documentacion').upload(ruta, bytes, { upsert: true, contentType: 'application/pdf' });
   if (up.error) throw new Error(up.error.message);
-  await sb.from('facturas_emitidas').update({ pdf_ruta: ruta }).eq('id', f.id);
+  const { error: eRuta } = await sb.from('facturas_emitidas').update({ pdf_ruta: ruta }).eq('id', f.id);
+  if (eRuta) throw new Error(eRuta.message);
   return { bytes, ruta };
 }
 
-async function whatsapp(texto: string, pdf?: { bytes: Uint8Array; nombre: string }) {
+// Correo de Juan sin enviar (.eml): misma forma de montarlo que correo-borrador
+const b64 = (u: Uint8Array) => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const utf = (t: string) => new TextEncoder().encode(t);
+const enc = (t: string) => `=?UTF-8?B?${b64(utf(t))}?=`;
+const lineas = (t: string) => t.replace(/.{76}/g, '$&\r\n');
+
+function mime(de: string, para: string, asunto: string, cuerpo: string, nombre: string, pdf: Uint8Array) {
+  const bnd = 'b' + crypto.randomUUID();
+  return [`From: ${de}`, `To: ${para}`, `Cc: ${de}`, `Subject: ${enc(asunto)}`, 'X-Unsent: 1', 'MIME-Version: 1.0', `Content-Type: multipart/mixed; boundary="${bnd}"`, '',
+    `--${bnd}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', lineas(b64(utf(cuerpo))),
+    `--${bnd}`, `Content-Type: application/pdf; name="${nombre}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename="${nombre}"`, '', lineas(b64(pdf)), `--${bnd}--`, ''].join('\r\n');
+}
+
+// Deja el .eml en documentacion/ y devuelve el enlace de 7 días, o el motivo (en llano) por el que no se ha podido
+async function prepararCorreo(f: Record<string, any>, pdf: Uint8Array): Promise<{ enlace?: string; falta?: string }> {
+  const { data: cl, error: eCl } = await sb.from('clientes_factura').select('email_facturas').eq('codigo', CLIENTE).single();
+  if (eCl) throw new Error(eCl.message);
+  const para = String(cl?.email_facturas ?? '').trim();
+  if (!para) return { falta: 'Falta la dirección de correo de Muestrarios Prior: el correo no se ha preparado.' };
+  const { data: em, error: eEm } = await sb.from('config_emisores').select('email_envio').eq('emisor', EMISOR).single();
+  if (eEm) throw new Error(eEm.message);
+  const de = String(em?.email_envio ?? '').trim();
+  if (!de) return { falta: 'Falta la dirección de correo de Juan: el correo no se ha preparado.' };
+
+  const fecha = String(f.fecha_factura);
+  const cual = +fecha.slice(8, 10) <= 15 ? 'primera' : 'segunda';
+  const cuerpo = `Buenos días:\n\nTe adjunto la factura de Juan de la ${cual} quincena de ${MESES[+fecha.slice(5, 7) - 1]}.\n\nSaludos,\n\nDavid Sanz`;
+  const eml = mime(de, para, `Factura ${f.numero_factura} Juan Rus`, cuerpo, `FACTURA_${f.numero_factura}.pdf`, pdf);
+  const nombre = `Factura ${f.numero_factura}.eml`;
+  const ruta = `paquetes/${EMISOR}/${fecha.slice(0, 7)}/${nombre}`;
+  const up = await sb.storage.from('documentacion').upload(ruta, utf(eml), { upsert: true, contentType: 'message/rfc822' });
+  if (up.error) throw new Error(up.error.message);
+  const { data: firma, error: eFirma } = await sb.storage.from('documentacion').createSignedUrl(ruta, 7 * 24 * 3600, { download: nombre });
+  if (eFirma || !firma?.signedUrl) throw new Error(eFirma?.message ?? 'sin enlace firmado');
+  return { enlace: firma.signedUrl };
+}
+
+const tituloTarea = (numero: number | string) => `Enviar factura ${numero} a Muestrarios Prior`;
+
+// El título se repite cada año (el nº vuelve a empezar): la fecha de la descripción distingue la factura
+async function hayTarea(f: Record<string, any>) {
+  const { data, error } = await sb.from('tareas').select('id').eq('titulo', tituloTarea(f.numero_factura))
+    .like('descripcion', `%(${fechaCorta(f.fecha_factura)},%`).limit(1);
+  if (error) throw new Error(error.message);
+  return !!data?.length;
+}
+
+// Correo preparado, tarea en Hoy y WhatsApp
+async function tareaYAviso(f: Record<string, any>, pdf: Uint8Array) {
+  const numero = f.numero_factura, fecha = String(f.fecha_factura), total = Number(f.total);
+  // Si el correo falla, la tarea y el aviso salen igual
+  const correo = await prepararCorreo(f, pdf).catch(async (e) => {
+    await log('error', `correo de la factura ${numero}: ${String((e as Error)?.message ?? e)}`);
+    return { enlace: undefined, falta: 'No se ha podido preparar el correo: hay que hacerlo a mano.' };
+  });
+  const sobreCorreo = correo.enlace
+    ? `Correo de Juan preparado sin enviar (el enlace dura 7 días; ábrelo, revísalo y envíalo): ${correo.enlace}`
+    : correo.falta!;
+  const { error } = await sb.from('tareas').insert({
+    titulo: tituloTarea(numero),
+    descripcion: `Factura ${numero} de Juan (${fechaCorta(fecha)}, ${eur(total)}) creada sola. El PDF está en Facturación. ${sobreCorreo}`,
+    area: 'Finanzas', asignado: 'Rubén', fecha_limite: hoyMadridIso(), prioridad: 'NORMAL', estado: 'PENDIENTE',
+  });
+  if (error) throw new Error(error.message);
+  return await whatsapp(`🧾 ERP David · Factura ${numero} de Juan a Muestrarios Prior creada · ${fechaCorta(fecha)} · ${eur(total)} (${SERVICIOS} × ${PRECIO} € + IVA). Queda pendiente de cobro.\n\n${sobreCorreo}`, { bytes: pdf, nombre: `Factura ${numero} Prior.pdf` });
+}
+
+async function whatsapp(texto: string, pdf?: { bytes: Uint8Array; nombre: string }, soloTodo = false) {
   const { data: c } = await sb.from('robot_credenciales').select('usuario, password, url_base').eq('plataforma', 'green_api').eq('activo', true).limit(1).maybeSingle();
   if (!c?.usuario) return 'sin_whatsapp';
   const base = String(c.url_base ?? 'https://api.green-api.com').replace(/\/$/, '');
   const { data: dest } = await sb.from('avisos_whatsapp').select('nombre, destino, temas').eq('activo', true);
-  let n = 0;
+  let n = 0, fallos = 0;
   for (const d of dest ?? []) {
     const temas: string[] = d.temas ?? ['todo'];
-    if (!temas.includes('todo') && !temas.includes('facturas')) continue;
+    if (!temas.includes('todo') && (soloTodo || !temas.includes('facturas'))) continue;
     const chatId = String(d.destino).replace(/\D/g, '') + '@c.us';
     const esRuben = /rub[eé]n/i.test(String(d.nombre));
+    let r: Response | null = null;
+    // Sin el texto del error: la dirección de envío lleva la clave
     if (pdf && esRuben) {
       const fd = new FormData();
       fd.append('chatId', chatId); fd.append('caption', texto); fd.append('fileName', pdf.nombre);
       fd.append('file', new Blob([pdf.bytes], { type: 'application/pdf' }), pdf.nombre);
-      await fetch(`${base}/waInstance${c.usuario}/sendFileByUpload/${c.password}`, { method: 'POST', body: fd });
+      r = await fetch(`${base}/waInstance${c.usuario}/sendFileByUpload/${c.password}`, { method: 'POST', body: fd }).catch(() => null);
     } else {
-      await fetch(`${base}/waInstance${c.usuario}/sendMessage/${c.password}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId, message: texto }) });
+      r = await fetch(`${base}/waInstance${c.usuario}/sendMessage/${c.password}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId, message: texto }) }).catch(() => null);
     }
-    n++;
+    if (r?.ok) { n++; continue; }
+    fallos++;
+    await log('error', `WhatsApp a ${d.nombre ?? 'un destino'} no ha salido (${r ? `respuesta ${r.status}` : 'sin conexión'})`);
   }
-  return `enviado a ${n}`;
+  return fallos ? `enviado a ${n}, sin salir ${fallos}` : `enviado a ${n}`;
 }
 
 const log = (estado: string, detalle: string) => sb.from('robot_log').insert({ fuente: 'factura_prior', estado, detalle });
@@ -120,12 +193,33 @@ Deno.serve(async (req) => {
 
     const fecha = u.searchParams.get('fecha') ?? fechaQueToca();
     if (!fecha) return Response.json({ ok: true, nada: 'hoy no toca' });
-    const { data: ya } = await sb.from('facturas_emitidas').select('id, numero_factura').eq('emisor', EMISOR).eq('cliente', CLIENTE).eq('fecha_factura', fecha).maybeSingle();
-    if (ya) { await log('ok', `ya existía la factura ${ya.numero_factura} del ${fecha}`); return Response.json({ ok: true, ya_existia: ya.numero_factura }); }
+    const { data: previas, error: eYa } = await sb.from('facturas_emitidas').select('*').eq('emisor', EMISOR).eq('cliente', CLIENTE).eq('fecha_factura', fecha).limit(1);
+    if (eYa) throw new Error(eYa.message);
+    const ya = previas?.[0];
+    if (ya) {
+      // Solo se completa lo que creó este robot y sigue sin cobrar
+      if (ya.estado === 'PENDIENTE' && String(ya.notas ?? '').startsWith('Generada automáticamente (Prior')) {
+        const conTarea = await hayTarea(ya);
+        if (!ya.pdf_ruta || !conTarea) {
+          let bytes: Uint8Array | null = null;
+          if (ya.pdf_ruta) {
+            const { data: blob } = await sb.storage.from('documentacion').download(ya.pdf_ruta);
+            if (blob) bytes = new Uint8Array(await blob.arrayBuffer());
+          }
+          if (!bytes) bytes = (await hacerPdf(ya)).bytes;
+          const w = conTarea ? 'sin aviso' : await tareaYAviso(ya, bytes);
+          await log('ok', `completada la factura ${ya.numero_factura} del ${fecha} · ${w}`);
+          return Response.json({ ok: true, completada: ya.numero_factura, whatsapp: w });
+        }
+      }
+      await log('ok', `ya existía la factura ${ya.numero_factura} del ${fecha}`);
+      return Response.json({ ok: true, ya_existia: ya.numero_factura });
+    }
 
     const anio = fecha.slice(0, 4);
-    const { data: ult } = await sb.from('facturas_emitidas').select('numero_factura').eq('emisor', EMISOR).eq('serie', '')
+    const { data: ult, error: eUlt } = await sb.from('facturas_emitidas').select('numero_factura').eq('emisor', EMISOR).eq('serie', '')
       .gte('fecha_factura', `${anio}-01-01`).lte('fecha_factura', `${anio}-12-31`).order('numero_factura', { ascending: false }).limit(1).maybeSingle();
+    if (eUlt) throw new Error(eUlt.message);
     const numero = Number(ult?.numero_factura ?? 0) + 1;
     const base = PRECIO * SERVICIOS;
     const quincena = fecha.endsWith('-15') ? '1ª' : '2ª';
@@ -140,18 +234,13 @@ Deno.serve(async (req) => {
     const total = Number(f.total);
 
     const p = await hacerPdf(f);
-    await sb.from('tareas').insert({
-      titulo: `Enviar factura ${numero} a Muestrarios Prior`,
-      descripcion: `Factura ${numero} de Juan (${fechaCorta(fecha)}, ${eur(total)}) creada sola. El PDF está en Facturación y te ha llegado por WhatsApp.`,
-      area: 'Finanzas', asignado: 'Rubén', fecha_limite: hoyMadridIso(), prioridad: 'media', estado: 'pendiente',
-    });
-    const w = await whatsapp(`🧾 ERP David · Factura ${numero} de Juan a Muestrarios Prior creada · ${fechaCorta(fecha)} · ${eur(total)} (${SERVICIOS} × ${PRECIO} € + IVA). Queda pendiente de cobro.`, { bytes: p.bytes, nombre: `Factura ${numero} Prior.pdf` });
+    const w = await tareaYAviso(f, p.bytes);
     await log('ok', `factura ${numero} del ${fecha} · ${eur(total)} · ${w}`);
     return Response.json({ ok: true, numero, fecha, total, ruta: p.ruta, whatsapp: w });
   } catch (e) {
     const msg = String((e as Error)?.message ?? e);
     await log('error', msg);
-    await whatsapp(`⚠️ ERP David · La factura automática de Prior ha fallado: ${msg}`).catch(() => {});
+    await whatsapp('⚠️ ERP David · La factura automática de Prior no se ha podido terminar. Mira en Facturación si está creada y avisa para revisarlo.', undefined, true).catch(() => {});
     return Response.json({ error: msg }, { status: 500 });
   }
 });

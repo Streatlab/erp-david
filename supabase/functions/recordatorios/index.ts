@@ -1,3 +1,4 @@
+// v2 (2-ene-2027, auditoría): si no se pueden leer los recordatorios o apuntar el envío, queda registrado como error.
 // RECORDATORIOS POR CORREO — ERP David (18-dic-2026)
 // Cada día (cron recordatorios-diario, 8:20 Madrid) manda por Gmail cada recordatorio activo de la tabla
 // «recordatorios», una vez al día, hasta que se marque como hecho (activo = false). ?llave=.. (robot_llaves)
@@ -26,7 +27,11 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   if (!(await llaveOk(url.searchParams.get('llave')))) return new Response('no', { status: 401 });
   const hoy = hoyMadrid();
-  const { data: lista } = await sb.from('recordatorios').select('*').eq('activo', true);
+  const { data: lista, error } = await sb.from('recordatorios').select('*').eq('activo', true);
+  if (error) {
+    await sb.from('robot_log').insert([{ fuente: 'recordatorios', estado: 'error', detalle: `no se han podido leer los recordatorios: ${error.message}`.slice(0, 500) }]);
+    return Response.json({ error: 'No se han podido leer los recordatorios' }, { status: 500 });
+  }
   const pendientes = (lista ?? []).filter((r) => r.ultimo_envio !== hoy);
   if (!pendientes.length) return Response.json({ enviados: 0 });
   const res: string[] = [];
@@ -39,8 +44,8 @@ Deno.serve(async (req) => {
         method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ raw: b64url(raw) }),
       });
       if (!g.ok) { res.push(`${r.id}: Gmail ${g.status}`); continue; }
-      await sb.from('recordatorios').update({ ultimo_envio: hoy }).eq('id', r.id);
-      res.push(`${r.id}: ok`);
+      const { error: errApunte } = await sb.from('recordatorios').update({ ultimo_envio: hoy }).eq('id', r.id);
+      res.push(errApunte ? `${r.id}: enviado, pero no se ha podido apuntar` : `${r.id}: ok`);
     }
   } catch (e) { res.push(String((e as Error).message ?? e)); }
   const fallo = res.some((x) => !x.endsWith('ok'));

@@ -1,3 +1,5 @@
+// v3 (2-ene-2027, auditoría): si falla una consulta se registra el fallo (no «documentación completa»); el día y el mes
+// van en hora de Madrid.
 // AVISO DOCUMENTACIÓN CADE — ERP David
 // Cada día 1-10 del mes: si falta documentación de algún emisor, manda UN correo al día a Rubén
 // desde el buzón de David (Gmail API), con lo que falta, dónde sacarlo y el enlace al ERP para subirlo.
@@ -35,17 +37,19 @@ Deno.serve(async (req) => {
   if (!(await llaveOk(url.searchParams.get('llave')))) return new Response('no', { status: 401 });
   const forzar = !!url.searchParams.get('forzar');
   try {
-    const { data: pend } = await sb.from('v_documentacion_pendiente').select('*').eq('estado', 'pedir');
+    const { data: pend, error: errPend } = await sb.from('v_documentacion_pendiente').select('*').eq('estado', 'pedir');
+    if (errPend) throw new Error('no se ha podido consultar la documentación pendiente: ' + errPend.message);
     if (!pend?.length) { await log('ok', 'documentación completa, no se avisa'); return Response.json({ enviado: false, motivo: 'todo al día' }); }
 
-    const hoy = new Date().toISOString().slice(0, 10);
+    const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
     if (!forzar) {
-      const { data: ya } = await sb.from('avisos_enviados').select('id').eq('tipo', 'documentacion').eq('clave', hoy).maybeSingle();
+      const { data: ya, error: errYa } = await sb.from('avisos_enviados').select('id').eq('tipo', 'documentacion').eq('clave', hoy).maybeSingle();
+      if (errYa) throw new Error('no se ha podido comprobar si ya se avisó hoy: ' + errYa.message);
       if (ya) return Response.json({ enviado: false, motivo: 'ya enviado hoy' });
     }
 
-    const d = new Date(); const prev = new Date(d.getFullYear(), d.getMonth() - 1, 1);
-    const mesFact = `${MESES[prev.getMonth()]} ${prev.getFullYear()}`;
+    const [anio, mes] = hoy.split('-').map(Number);
+    const mesFact = `${MESES[(mes + 10) % 12]} ${mes === 1 ? anio - 1 : anio}`;
     const porEmisor = new Map<string, any[]>();
     for (const p of pend) { if (!porEmisor.has(p.emisor)) porEmisor.set(p.emisor, []); porEmisor.get(p.emisor)!.push(p); }
 
@@ -83,8 +87,9 @@ Deno.serve(async (req) => {
     });
     const j = await r.json();
     if (!r.ok) throw new Error('Gmail: ' + JSON.stringify(j).slice(0, 300));
-    await sb.from('avisos_enviados').upsert([{ tipo: 'documentacion', clave: hoy, destinatario: PARA, detalle: `${pend.length} documento(s) pendiente(s)` }], { onConflict: 'tipo,clave' });
-    await log('enviado', `${PARA}: ${pend.length} pendiente(s)`);
+    const { error: errApunte } = await sb.from('avisos_enviados').upsert([{ tipo: 'documentacion', clave: hoy, destinatario: PARA, detalle: `${pend.length} documento(s) pendiente(s)` }], { onConflict: 'tipo,clave' });
+    if (errApunte) await log('fallo', 'correo enviado, pero no se ha podido apuntar: ' + errApunte.message);
+    else await log('enviado', `${PARA}: ${pend.length} pendiente(s)`);
     return Response.json({ enviado: true, pendientes: pend.length, id: j.id });
   } catch (e) {
     await log('fallo', String((e as Error)?.message ?? e));

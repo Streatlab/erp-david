@@ -1,3 +1,4 @@
+// v2 (2-ene-2027, auditoría): si falla la lectura de cuentas o el guardado de un saldo, ya no se da por actualizado.
 // BANCO · SALDOS — ERP David. Guarda el saldo real de cada cuenta (Enable Banking /balances).
 // El robot de movimientos (banco-sync) no trae saldos; esta función se lo pregunta al banco una vez al día
 // y Panel ▸ Hoy lo muestra. GET ?llave=<llave>
@@ -47,7 +48,8 @@ Deno.serve(async (req: Request) => {
   const res: any = { actualizadas: 0, sin_saldo: 0, errores: [] as string[] };
   try {
     const tok = await token();
-    const { data: cuentas } = await sb.from('cuentas_bancarias').select('id, alias, banco, iban_mask, cuenta_uid, activa').not('cuenta_uid', 'is', null);
+    const { data: cuentas, error: eCuentas } = await sb.from('cuentas_bancarias').select('id, alias, banco, iban_mask, cuenta_uid, activa').not('cuenta_uid', 'is', null);
+    if (eCuentas) throw new Error(`lectura de cuentas: ${eCuentas.message}`);
     for (const c of cuentas ?? []) {
       if (c.activa === false) continue;
       try {
@@ -56,7 +58,8 @@ Deno.serve(async (req: Request) => {
         if (!r.ok) throw new Error(`${r.status}: ${JSON.stringify(j).slice(0, 120)}`);
         const s = elegir(j.balances);
         if (!s) { res.sin_saldo++; continue; }
-        await sb.from('cuentas_bancarias').update({ saldo_actual: s.importe, saldo: s.importe, saldo_fecha: new Date().toISOString(), saldo_tipo: s.tipo }).eq('id', c.id);
+        const { error } = await sb.from('cuentas_bancarias').update({ saldo_actual: s.importe, saldo: s.importe, saldo_fecha: new Date().toISOString(), saldo_tipo: s.tipo }).eq('id', c.id);
+        if (error) throw new Error(`no se guarda el saldo: ${error.message}`);
         res.actualizadas++;
       } catch (e) { res.errores.push(`${c.banco} ${c.iban_mask ?? ''}: ${(e as Error).message}`.slice(0, 160)); }
     }

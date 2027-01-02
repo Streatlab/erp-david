@@ -1,3 +1,6 @@
+// v3 (2-ene-2027, auditoría): WhatsApp cuenta solo si Green API responde bien y va sin vista previa; solo se apunta como
+// avisado si salió por algún canal; se comprueban los errores del registro; lo vencido repite cada 7 días sin depender del año;
+// los avisos por km llevan los km de la revisión para volver a avisar en el ciclo siguiente.
 // AVISO VEHÍCULOS — ERP David
 // Cada mañana repasa lo que vence en cada furgoneta (ITV, renovación y recibo del seguro, revisiones del plan
 // de mantenimiento por fecha o por km) y avisa por WhatsApp (destinos con tema 'todo' o 'flota') y por correo a Rubén.
@@ -24,7 +27,6 @@ function hoyMadrid(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 }
 const dias = (f: string, hoy: string) => Math.round((Date.parse(f + 'T00:00:00Z') - Date.parse(hoy + 'T00:00:00Z')) / 864e5);
-const semana = (hoy: string) => { const d = new Date(hoy + 'T00:00:00Z'); const ini = Date.UTC(d.getUTCFullYear(), 0, 1); return `${d.getUTCFullYear()}-s${Math.ceil(((d.getTime() - ini) / 864e5 + 1) / 7)}`; };
 
 export function calcularAvisos(lista: Venc[], hoy: string): Aviso[] {
   const out: Aviso[] = [];
@@ -36,7 +38,7 @@ export function calcularAvisos(lista: Venc[], hoy: string): Aviso[] {
       const pre = Math.max(0, v.preaviso_dias ?? 30);
       const tramos = [...new Set([pre, 15, 7, 1, 0])].filter(t => t <= pre).sort((a, b) => a - b);
       let umbral: string | null = null;
-      if (d < 0) umbral = `vencido-${semana(hoy)}`;
+      if (d < 0) umbral = `vencido-s${Math.floor((-d - 1) / 7)}`; // un aviso por cada 7 días desde que vence
       else { const t = tramos.find(t => d <= t); if (t !== undefined) umbral = `d${t}`; }
       if (umbral) out.push({
         clave: v.clave, umbral, fecha: v.fecha, urgente: d <= 7,
@@ -45,7 +47,7 @@ export function calcularAvisos(lista: Venc[], hoy: string): Aviso[] {
     }
     if (v.km_objetivo != null && v.km_actual != null) {
       const falta = v.km_objetivo - v.km_actual;
-      const umbral = falta <= 0 ? 'km0' : falta <= 1000 ? 'km1000' : null;
+      const umbral = falta <= 0 ? `km0-${v.km_objetivo}` : falta <= 1000 ? `km1000-${v.km_objetivo}` : null;
       if (umbral) out.push({
         clave: v.clave, umbral, fecha: null, urgente: falta <= 0,
         texto: `${quien}: ${que} — ${falta <= 0 ? `pasada por ${miles(-falta)} km` : `faltan ${miles(falta)} km`} (toca a los ${miles(v.km_objetivo)} km, lleva ${miles(v.km_actual)})`,
@@ -81,19 +83,24 @@ async function correo(avisos: Aviso[]): Promise<string> {
   return 'correo ok';
 }
 
-async function whatsapp(texto: string): Promise<string> {
-  const { data: c } = await sb.from('robot_credenciales').select('usuario, password, url_base').eq('plataforma', 'green_api').eq('activo', true).limit(1).maybeSingle();
-  if (!c?.usuario) return 'sin_whatsapp';
+async function whatsapp(texto: string): Promise<{ enviados: number; detalle: string }> {
+  const { data: c, error: errCred } = await sb.from('robot_credenciales').select('usuario, password, url_base').eq('plataforma', 'green_api').eq('activo', true).limit(1).maybeSingle();
+  if (errCred) throw new Error(errCred.message);
+  if (!c?.usuario) return { enviados: 0, detalle: 'sin_whatsapp' };
   const base = String(c.url_base ?? 'https://api.green-api.com').replace(/\/$/, '');
-  const { data: dest } = await sb.from('avisos_whatsapp').select('destino, temas').eq('activo', true);
+  const { data: dest, error: errDest } = await sb.from('avisos_whatsapp').select('destino, temas').eq('activo', true);
+  if (errDest) throw new Error(errDest.message);
   let n = 0;
+  let mal = 0;
   for (const d of dest ?? []) {
     const temas: string[] = d.temas ?? ['todo'];
     if (!temas.includes('todo') && !temas.includes('flota')) continue;
-    await fetch(`${base}/waInstance${c.usuario}/sendMessage/${c.password}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId: String(d.destino).replace(/\D/g, '') + '@c.us', message: texto }) });
-    n++;
+    // Sin el mensaje del error: puede llevar dentro la dirección con la clave de Green API.
+    const ok = await fetch(`${base}/waInstance${c.usuario}/sendMessage/${c.password}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId: String(d.destino).replace(/\D/g, '') + '@c.us', message: texto, linkPreview: false }) })
+      .then(r => r.ok, () => false);
+    if (ok) n++; else mal++;
   }
-  return `whatsapp a ${n}`;
+  return { enviados: n, detalle: mal ? `whatsapp a ${n}, falló en ${mal}` : `whatsapp a ${n}` };
 }
 
 Deno.serve(async (req) => {
@@ -105,8 +112,15 @@ Deno.serve(async (req) => {
     const { data, error } = await sb.from('v_vencimientos_vehiculos').select('*');
     if (error) throw new Error(error.message);
     const todos = calcularAvisos((data ?? []) as Venc[], hoy);
-    const { data: ya } = await sb.from('avisos_vehiculos_log').select('clave, umbral, fecha_objetivo');
-    const hecho = new Set((ya ?? []).map(x => `${x.clave}|${x.umbral}|${x.fecha_objetivo ?? ''}`));
+    // Solo el registro de lo que hay ahora, por páginas. Si no se puede leer, no se avisa (se reenviaría todo).
+    const claves = [...new Set(todos.map(a => a.clave))];
+    const hecho = new Set<string>();
+    for (let desde = 0; claves.length; desde += 1000) {
+      const { data: ya, error: errYa } = await sb.from('avisos_vehiculos_log').select('clave, umbral, fecha_objetivo').in('clave', claves).order('id').range(desde, desde + 999);
+      if (errYa) throw new Error('no se ha podido leer lo ya avisado: ' + errYa.message);
+      for (const x of ya ?? []) hecho.add(`${x.clave}|${x.umbral}|${x.fecha_objetivo ?? ''}`);
+      if ((ya?.length ?? 0) < 1000) break;
+    }
     const nuevos = todos.filter(a => !hecho.has(`${a.clave}|${a.umbral}|${a.fecha ?? ''}`));
     if (prueba) return Response.json({ hoy, avisaria: nuevos.map(a => a.texto), ya_avisados: todos.length - nuevos.length });
     if (!nuevos.length) { await log('ok', 'nada nuevo que avisar'); return Response.json({ enviado: false }); }
@@ -114,9 +128,17 @@ Deno.serve(async (req) => {
     nuevos.sort((a, b) => Number(b.urgente) - Number(a.urgente));
     const texto = `🚐 ERP David · Furgonetas\n${nuevos.map(a => `${a.urgente ? '⚠️' : '•'} ${a.texto}`).join('\n')}\n${ERP}`;
     const canales: string[] = [];
-    canales.push(await whatsapp(texto).catch(e => `whatsapp falló: ${e.message}`));
-    canales.push(await correo(nuevos).catch(e => `correo falló: ${e.message}`));
-    await sb.from('avisos_vehiculos_log').insert(nuevos.map(a => ({ clave: a.clave, umbral: a.umbral, fecha_objetivo: a.fecha, canal: canales.join(' · ') })));
+    const wa = await whatsapp(texto).catch(e => ({ enviados: 0, detalle: `whatsapp falló: ${e.message}` }));
+    canales.push(wa.detalle);
+    let correoOk = false;
+    canales.push(await correo(nuevos).then(r => { correoOk = true; return r; }, e => `correo falló: ${e.message}`));
+    // Si no ha salido por ningún canal no se apunta: se vuelve a intentar en la siguiente ejecución.
+    if (!wa.enviados && !correoOk) {
+      await log('error', `${nuevos.length} avisos sin enviar · ${canales.join(' · ')}`);
+      return Response.json({ enviado: false, avisos: nuevos.length, canales }, { status: 500 });
+    }
+    const { error: errApunte } = await sb.from('avisos_vehiculos_log').insert(nuevos.map(a => ({ clave: a.clave, umbral: a.umbral, fecha_objetivo: a.fecha, canal: canales.join(' · ') })));
+    if (errApunte) canales.push(`el registro falló (se repetirá el aviso): ${errApunte.message}`);
     const fallo = canales.some(c => /falló/.test(c));
     await log(fallo ? 'error' : 'ok', `${nuevos.length} avisos · ${canales.join(' · ')}`);
     return Response.json({ enviado: true, avisos: nuevos.length, canales });
