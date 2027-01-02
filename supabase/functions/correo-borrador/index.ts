@@ -2,7 +2,7 @@
 // v2 (1-ene-2027, Rubén): la cuenta que envía va siempre en copia, y las facturas de Juan ya no salen del correo de David:
 //     se entrega un fichero .eml que se abre como mensaje sin enviar desde admin@ (igual que las de Cade).
 // Nunca envía nada. ?llave=.. (robot_llaves 'correo-borrador')
-//   &ver=prior            → últimos correos con Muestrarios Prior en el Gmail de David (solo lectura)
+//   &ver=prior | &ver=cade → últimos correos con Muestrarios Prior, o de Cade que hablen de «proveedor», en el Gmail de David (solo lectura)
 //   &borrador=<factura>   → POST { para?, asunto, cuerpo }. De David: borrador en su Gmail. De Juan: .eml en documentacion/
 //   &comprobar=<borrador> → destinatario, asunto y adjuntos de un borrador de Gmail
 import { createClient } from 'jsr:@supabase/supabase-js@2';
@@ -44,9 +44,10 @@ Deno.serve(async (req) => {
   const { data: ll } = await sb.from('robot_llaves').select('llave').eq('robot', 'correo-borrador').maybeSingle();
   if (!k || !ll?.llave || ll.llave !== k) return new Response('no', { status: 403 });
   try {
-    if (u.searchParams.get('ver') === 'prior') {
+    const ver = u.searchParams.get('ver');
+    if (ver === 'prior' || ver === 'cade') {
       const { pedir, buzon } = await gmail();
-      const q = encodeURIComponent('in:anywhere {muestrarios prior} newer_than:400d');
+      const q = encodeURIComponent(ver === 'prior' ? 'in:anywhere {muestrarios prior} newer_than:400d' : 'in:anywhere cade-distribucion.com proveedor newer_than:400d');
       const l = await pedir(`/messages?q=${q}&maxResults=12`);
       const out = []; for (const m of l.messages ?? []) out.push(resumen(await pedir(`/messages/${m.id}?format=full`)));
       return Response.json({ buzon, n: out.length, out });
