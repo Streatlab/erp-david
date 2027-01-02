@@ -311,13 +311,13 @@ begin
     -- Si el banco ya se ha renovado mientras tanto, o el aviso es viejo, no se manda.
     if r.creado_en < now() - interval '20 hours'
        or exists (select 1 from banco_sesiones s where s.banco=r.banco and s.estado='autorizada' and s.valida_hasta > now() + interval '15 days')
-       or not exists (select 1 from avisos_whatsapp w where w.activo and ('todo' = any(w.temas) or 'robots' = any(w.temas))
+       or not exists (select 1 from avisos_whatsapp w where w.activo
                        and regexp_replace(w.destino,'\D','','g') = regexp_replace(r.destino,'\D','','g')) then
       update avisos_en_espera set estado='descartado', resuelto_en=now() where id=r.id; c := c+1; continue;
     end if;
     perform net.http_post(url := v_base||'/waInstance'||v_cred.usuario||'/sendMessage/'||v_cred.password,
       headers := '{"Content-Type":"application/json"}'::jsonb,
-      body := jsonb_build_object('chatId', regexp_replace(r.destino,'\D','','g')||'@c.us', 'message', r.mensaje));
+      body := jsonb_build_object('chatId', regexp_replace(r.destino,'\D','','g')||'@c.us', 'message', r.mensaje, 'linkPreview', false));
     insert into whatsapp_enviados (destino, robot) values (regexp_replace(r.destino,'\D','','g'), 'avisos_en_espera');
     update avisos_en_espera set estado='enviado', resuelto_en=now() where id=r.id; n := n+1;
   end loop;

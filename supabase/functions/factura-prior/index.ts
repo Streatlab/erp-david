@@ -106,7 +106,7 @@ async function prepararCorreo(f: Record<string, any>, pdf: Uint8Array): Promise<
 
   const fecha = String(f.fecha_factura);
   const cual = +fecha.slice(8, 10) <= 15 ? 'primera' : 'segunda';
-  const cuerpo = `Buenos días:\n\nTe adjunto la factura de Juan de la ${cual} quincena de ${MESES[+fecha.slice(5, 7) - 1]}.\n\nSaludos,\n\nDavid Sanz`;
+  const cuerpo = `Buenos días:\n\nTe adjunto la factura de Juan de la ${cual} quincena de ${MESES[+fecha.slice(5, 7) - 1]}.\n\nSaludos,`;
   const eml = mime(de, para, `Factura ${f.numero_factura} Juan Rus`, cuerpo, `FACTURA_${f.numero_factura}.pdf`, pdf);
   const nombre = `Factura ${f.numero_factura}.eml`;
   const ruta = `paquetes/${EMISOR}/${fecha.slice(0, 7)}/${nombre}`;
@@ -166,7 +166,7 @@ async function whatsapp(texto: string, pdf?: { bytes: Uint8Array; nombre: string
       fd.append('file', new Blob([pdf.bytes], { type: 'application/pdf' }), pdf.nombre);
       r = await fetch(`${base}/waInstance${c.usuario}/sendFileByUpload/${c.password}`, { method: 'POST', body: fd }).catch(() => null);
     } else {
-      r = await fetch(`${base}/waInstance${c.usuario}/sendMessage/${c.password}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId, message: texto }) }).catch(() => null);
+      r = await fetch(`${base}/waInstance${c.usuario}/sendMessage/${c.password}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chatId, message: texto, linkPreview: false }) }).catch(() => null);
     }
     if (r?.ok) { n++; continue; }
     fallos++;
