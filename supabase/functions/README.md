@@ -56,3 +56,5 @@ Pendiente: las llaves antiguas de banco y correo siguen escritas en dos migracio
 Ninguna función salvo archivo-b64 tiene activada la comprobación de sesión de Supabase (`verify_jwt`): cada una se protege en su propio código. Ojo: `banco-diag` y `plantillas-cargar` (fuera del repo, siguen desplegadas) solo piden una llave fija y fácil de adivinar, escrita en su código; la primera enseña datos de la cuenta del banco y la segunda sobrescribe las plantillas de factura. Conviene retirarlas.
 
 Las credenciales de bancos, Google, correo, WhatsApp y Gestorum viven en la tabla `robot_credenciales` (solo accesible por los robots).
+
+- `documentacion-enviar` (2-ene-2027): cada hora (cron `documentacion-enviar-cada-hora`, 8:10–21:10) mira si un emisor tiene ya toda la documentación del mes de Cade; cuando la tiene, prepara una vez el correo a Cade con los PDF (David: borrador en su Gmail; Juan: .eml sin enviar con enlace de 7 días) y avisa por WhatsApp. Solo envía por sí mismo el de David si `configuracion.cade_documentacion_envio_auto` vale `si`. `&prueba=1` dice qué haría sin hacer nada.

@@ -49,6 +49,7 @@
 - Factura Prior automática: robot `factura-prior` días 1 y 16 (fecha 15 o último día del mes, nº siguiente de Juan). Avisos WhatsApp por temas en `avisos_whatsapp.temas` (Rubén todo; David solo facturas).
 - Seguros (`/finanzas/seguros`, lib `seguros.ts`, tabla `seguros`): pólizas de coche, hogar, vida, salud… con coberturas, prima, forma de pago, renovación con preaviso y semáforo; Hoy avisa de renovaciones y recibos. Las pólizas de furgonetas antiguas siguen en `furgonetas_seguros` (ficha de furgoneta).
 - Mantenimiento (`/mantenimiento`): pestañas Próximos (vista `v_vencimientos_vehiculos`), Plan de revisiones (`furgonetas_revisiones_plan`, se recalcula al apuntar historial del mismo tipo), Historial y Gastos de taller. Robot `aviso-vehiculos` 8:05 → WhatsApp + correo, sin repetir (`avisos_vehiculos_log`).
+- Documentación mensual a Cade: se pide a Rubén por correo cada mañana (robot `aviso-documentacion`); al estar completa la de un emisor, el robot `documentacion-enviar` prepara el correo a Cade (destino y copia en `config_emisores`; desde el 30-dic-2026 todo va a rrhh@ de Cade).
 - Mantener este mapa actualizado.
 
 ## Errores ya cometidos — PROHIBIDO repetir
