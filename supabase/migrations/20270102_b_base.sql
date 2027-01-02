@@ -1,6 +1,6 @@
 -- // v1 (2-ene-2027, auditoría): cobros con confirming y agrupados, dos avisos nuevos, tope anual por año,
 -- //    registro de destinos de WhatsApp y limpieza de conexiones de banco a medias.
--- PREPARADO, NO EJECUTADO. Va después de 20270102_auditoria_mejoras.sql. Se puede ejecutar varias veces.
+-- APLICADO el 2-ene-2027 con el sí de Rubén («A») y probado. Va después de 20270102_auditoria_mejoras.sql. Se puede ejecutar varias veces.
 -- Parte de las definiciones reales leídas de la base el 2-ene-2027.
 
 -- =====================================================================================
@@ -457,3 +457,16 @@ select p.proname, has_function_privilege('anon', p.oid, 'execute') as anon,
    and p.proname in ('casar_cobros','emisor_de_cuenta','aviso_robots','aviso_calendario_laboral',
                      'enviar_avisos_en_espera','whatsapp_destinatarios_mes','limpiar_conexiones_a_medias');
 ===================================================================================== */
+
+-- v1 (2-ene-2027, auditoría): tickets de un rato para abrir las páginas de conectar banco y correo.
+-- APLICADO el 2-ene-2027. Aplicar ANTES de desplegar banco-auth y correo-auth.
+-- robot: 'banco' | 'correo' (ticket, 10 minutos) · 'correo-state' (código de vuelta de Google, un solo uso).
+create table if not exists public.accesos_tickets (
+  ticket text primary key,
+  robot text,
+  creado_en timestamptz default now()
+);
+-- RLS activado y sin políticas: solo los robots (clave de servicio) pueden leer o escribir.
+alter table public.accesos_tickets enable row level security;
+revoke all on public.accesos_tickets from anon, authenticated;
+grant select, insert, update, delete on public.accesos_tickets to service_role;
